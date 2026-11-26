@@ -2,10 +2,12 @@
 
 Smart contracts d'un paiement en plusieurs échéances. Les fonds du client restent **séquestrés** dans le contrat et ne sont libérés au marchand qu'après la confirmation de livraison. Projet du TP *Smart Contracts : Hardhat, OpenZeppelin et MetaMask* (Projet 1).
 
-> **Adresse du contrat déployé (Sepolia) :** _à renseigner après le déploiement_
+> **Contrats déployés et vérifiés sur Sepolia :**
 >
-> - `StableTest` : `0x…`
-> - `PaiementEchelonne` : `0x…`
+> - `StableTest` : [`0x49F363A1DAe06221b71D34aa4d789b0F8e287E29`](https://sepolia.etherscan.io/address/0x49F363A1DAe06221b71D34aa4d789b0F8e287E29#code)
+> - `PaiementEchelonne` : [`0x4216C14a4b963Ae40b27D288aeD0f660D3fd5704`](https://sepolia.etherscan.io/address/0x4216C14a4b963Ae40b27D288aeD0f660D3fd5704#code)
+>
+> Compte déployeur et arbitre : `0xf766903abA505fc3D4f84f929694733A0945ab42`
 
 ## Fonctionnement
 
