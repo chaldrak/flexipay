@@ -3,10 +3,10 @@ import type { Etat } from "../lib/plans";
 
 // Chaque état a un libellé : la couleur ne porte jamais seule l'information.
 const styles: Record<Etat, string> = {
-  Actif: "bg-orange-clair/20 text-orange-clair",
-  Solde: "bg-lavande/20 text-lavande",
-  EnLitige: "bg-erreur/20 text-erreur",
-  Termine: "bg-succes/20 text-succes",
+  Actif: "bg-orange-clair/12 text-orange-clair",
+  Solde: "bg-lavande/12 text-lavande",
+  EnLitige: "bg-erreur/12 text-erreur",
+  Termine: "bg-succes/12 text-succes",
   Annule: "bg-white/15 text-white/80",
 };
 

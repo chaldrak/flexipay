@@ -11,7 +11,7 @@ export function PlanCarte({ plan, roles }: { plan: Plan; roles: Role[] }) {
   return (
     <Link
       to={`/plans/${plan.id}`}
-      className="block rounded-2xl bg-surface p-5 transition-colors hover:bg-surface-haute"
+      className="block rounded-2xl bg-surface p-5 ring-1 ring-transparent transition-shadow hover:ring-lavande/50"
     >
       <div className="flex items-start justify-between gap-3">
         <div>

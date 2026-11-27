@@ -4,7 +4,7 @@ type Variante = "principal" | "secondaire" | "discret";
 
 const styles: Record<Variante, string> = {
   // Texte violet foncé sur orange : contraste 5,16 (le blanc n'atteint que 3,09).
-  principal: "bg-orange text-fond hover:bg-orange-clair active:bg-orange-fonce",
+  principal: "bg-orange text-fond hover:bg-orange-clair active:bg-orange-clair",
   secondaire: "bg-lavande text-fond hover:bg-white active:bg-lavande/80",
   discret: "bg-transparent text-lavande ring-1 ring-inset ring-lavande/40 hover:bg-surface-haute",
 };

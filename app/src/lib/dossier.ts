@@ -36,3 +36,11 @@ export function serialiserDossier(dossier: Dossier): string {
 export function hashDossier(dossier: Dossier): `0x${string}` {
   return keccak256(toBytes(serialiserDossier(dossier)));
 }
+
+/**
+ * Le dossier saisi correspond-il à l'empreinte enregistrée ? Comparaison insensible à la casse :
+ * l'adresse peut être écrite en majuscules ou minuscules, c'est la même valeur.
+ */
+export function correspond(dossier: Dossier, hashAttendu: string): boolean {
+  return hashDossier(dossier).toLowerCase() === hashAttendu.toLowerCase();
+}

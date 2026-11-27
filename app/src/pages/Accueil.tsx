@@ -26,7 +26,7 @@ export function Accueil({ adresse }: { adresse: `0x${string}` }) {
           )}
           <Link
             to="/nouveau"
-            className="inline-flex min-h-10 items-center rounded-xl bg-orange px-4 text-sm font-semibold text-fond transition-colors hover:bg-orange-clair active:bg-orange-fonce"
+            className="inline-flex min-h-11 items-center rounded-xl bg-orange px-4 text-sm font-semibold text-fond transition-colors hover:bg-orange-clair active:bg-orange-clair"
           >
             {fr.nouveauPlan.lien}
           </Link>
@@ -37,7 +37,7 @@ export function Accueil({ adresse }: { adresse: `0x${string}` }) {
         {isError && (
           <Carte className="space-y-3">
             <Alerte type="erreur">{fr.plans.erreur}</Alerte>
-            <Bouton variante="discret" className="min-h-10 px-4 text-sm" onClick={refetch}>
+            <Bouton variante="discret" className="min-h-11 px-4 text-sm" onClick={refetch}>
               {fr.plans.reessayer}
             </Bouton>
           </Carte>

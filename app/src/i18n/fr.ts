@@ -212,6 +212,30 @@ export const fr = {
     questionReprise: "Reprendre le contrat ?",
     effetReprise: "Toutes les actions seront de nouveau possibles.",
   },
+  verification: {
+    lien: "Vérifier un plan",
+    sansConnexion: "Vérifier un plan sans vous connecter",
+    titre: "Vérifier un plan",
+    intro:
+      "Consultez l'état réel d'un plan de paiement directement sur la blockchain. Aucune connexion n'est nécessaire.",
+    numero: "Numéro du plan",
+    numeroAide: "Le numéro figure sur la page du plan, par exemple 3.",
+    numeroInvalide: "Saisissez un numéro de plan (des chiffres uniquement).",
+    chercher: "Vérifier",
+    lectureSeule: "Lecture publique : ces informations viennent directement de la blockchain Sepolia.",
+    voirContrat: "Voir le contrat sur Etherscan",
+    copierLien: "Copier le lien de vérification",
+    lienCopie: "Lien copié",
+    dossierTitre: "Vérifier le dossier",
+    dossierAide:
+      "Saisissez le texte du dossier exactement comme il a été enregistré à la création. L'application recalcule son empreinte et la compare à celle du plan.",
+    dossierCorrespond: "L'empreinte correspond : ce dossier est bien celui enregistré pour ce plan.",
+    dossierDiffere: "L'empreinte ne correspond pas : le texte saisi diffère de celui enregistré.",
+  },
+  gaz: {
+    aucunEth:
+      "Votre compte n'a pas d'ETH Sepolia. Sans lui, vous ne pouvez envoyer aucune transaction. Il s'obtient gratuitement auprès d'un faucet de test.",
+  },
   roles: {
     client: "Vous payez",
     marchand: "Vous êtes payé",

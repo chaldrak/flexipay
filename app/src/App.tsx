@@ -10,6 +10,7 @@ import { Accueil } from "./pages/Accueil";
 import { Arbitrage } from "./pages/Arbitrage";
 import { DetailPlan } from "./pages/DetailPlan";
 import { NouveauPlan } from "./pages/NouveauPlan";
+import { Verification, VerificationPlan } from "./pages/Verification";
 import { CHAIN } from "./wagmi";
 
 function Contenu() {
@@ -22,16 +23,13 @@ function Contenu() {
   if (chainId !== CHAIN.id) return <MauvaisReseau />;
 
   return (
-    <div className="mx-auto w-full max-w-md">
-      <BannierePause />
-      <Routes>
-        <Route path="/" element={<Accueil adresse={address} />} />
-        <Route path="/plans/:id" element={<DetailPlan adresse={address} />} />
-        <Route path="/nouveau" element={<NouveauPlan adresse={address} />} />
-        <Route path="/arbitrage" element={<Arbitrage adresse={address} />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </div>
+    <Routes>
+      <Route path="/" element={<Accueil adresse={address} />} />
+      <Route path="/plans/:id" element={<DetailPlan adresse={address} />} />
+      <Route path="/nouveau" element={<NouveauPlan adresse={address} />} />
+      <Route path="/arbitrage" element={<Arbitrage adresse={address} />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }
 
@@ -49,15 +47,32 @@ export default function App() {
             <p className="hidden text-sm text-lavande sm:block">{fr.app.slogan}</p>
           </div>
         </Link>
-        {isConnected && (
-          <Bouton variante="discret" className="min-h-10 px-4 text-sm" onClick={() => disconnect()}>
-            {fr.connexion.deconnecter}
-          </Bouton>
-        )}
+        <nav className="flex items-center gap-3" aria-label="Navigation principale">
+          <Link
+            to="/verifier"
+            className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-lavande underline hover:text-white"
+          >
+            {fr.verification.lien}
+          </Link>
+          {isConnected && (
+            <Bouton variante="discret" className="min-h-11 px-4 text-sm" onClick={() => disconnect()}>
+              {fr.connexion.deconnecter}
+            </Bouton>
+          )}
+        </nav>
       </header>
 
       <main className="px-4 pb-10 pt-4">
-        <Contenu />
+        <div className="mx-auto w-full max-w-md">
+          <BannierePause />
+          <Routes>
+            {/* Pages publiques : lisibles sans wallet. */}
+            <Route path="/verifier" element={<Verification />} />
+            <Route path="/verifier/:id" element={<VerificationPlan />} />
+            {/* Tout le reste demande un wallet connecté sur Sepolia. */}
+            <Route path="/*" element={<Contenu />} />
+          </Routes>
+        </div>
       </main>
     </div>
   );

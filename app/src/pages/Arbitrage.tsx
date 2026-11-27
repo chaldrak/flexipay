@@ -69,7 +69,7 @@ export function Arbitrage({ adresse }: { adresse: `0x${string}` }) {
           {!confirmer && (
             <Bouton
               variante={enPause ? "principal" : "discret"}
-              className="min-h-10 px-4 text-sm"
+              className="min-h-11 px-4 text-sm"
               disabled={enCours}
               onClick={() => setConfirmer(true)}
             >
@@ -104,7 +104,7 @@ export function Arbitrage({ adresse }: { adresse: `0x${string}` }) {
         {isError && (
           <Carte className="space-y-3">
             <Alerte type="erreur">{fr.plans.erreur}</Alerte>
-            <Bouton variante="discret" className="min-h-10 px-4 text-sm" onClick={refetch}>
+            <Bouton variante="discret" className="min-h-11 px-4 text-sm" onClick={refetch}>
               {fr.plans.reessayer}
             </Bouton>
           </Carte>

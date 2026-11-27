@@ -3,7 +3,7 @@ import { useBalance, useReadContract } from "wagmi";
 import { stableTestAbi, stableTestAddress } from "../contracts/StableTest";
 import { fr } from "../i18n/fr";
 import { formaterEth, formaterJeton, raccourcirAdresse } from "../lib/format";
-import { Bouton, Carte } from "./ui";
+import { Alerte, Bouton, Carte } from "./ui";
 
 function Ligne({
   libelle,
@@ -60,7 +60,7 @@ export function CarteCompte({ adresse }: { adresse: `0x${string}` }) {
             {raccourcirAdresse(adresse)}
           </p>
         </div>
-        <Bouton variante="discret" className="min-h-10 px-4 text-sm" onClick={copier}>
+        <Bouton variante="discret" className="min-h-11 px-4 text-sm" onClick={copier}>
           {copie ? fr.compte.copie : fr.compte.copier}
         </Bouton>
       </div>
@@ -81,6 +81,12 @@ export function CarteCompte({ adresse }: { adresse: `0x${string}` }) {
           )}
         </Ligne>
       </div>
+
+      {eth.data?.value === 0n && (
+        <div className="mt-4">
+          <Alerte type="erreur">{fr.gaz.aucunEth}</Alerte>
+        </div>
+      )}
     </Carte>
   );
 }

@@ -11,7 +11,7 @@ type ChampProps = {
 
 const styleControle =
   "mt-2 min-h-12 w-full rounded-xl bg-surface-haute px-4 py-3 text-base text-white " +
-  "placeholder:text-white/40 ring-1 ring-inset ring-white/15 focus:ring-2 focus:ring-lavande";
+  "placeholder:text-white/60 ring-1 ring-inset ring-white/15 focus:ring-2 focus:ring-lavande";
 
 export function Champ({ id, libelle, aide, erreur, enfant, ...input }: ChampProps) {
   const aideId = `${id}-aide`;

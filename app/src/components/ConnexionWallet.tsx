@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useConnect } from "wagmi";
 import { fr } from "../i18n/fr";
 import { Alerte, Bouton, Carte } from "./ui";
@@ -31,6 +32,13 @@ export function ConnexionWallet() {
         {!walletDetecte && <Alerte type="erreur">{fr.connexion.aucunWallet}</Alerte>}
         {error && <Alerte type="erreur">{messageErreur(error)}</Alerte>}
       </div>
+
+      <Link
+        to="/verifier"
+        className="mt-6 inline-flex min-h-11 items-center rounded-lg px-2 text-lavande underline hover:text-white"
+      >
+        {fr.verification.sansConnexion}
+      </Link>
     </Carte>
   );
 }

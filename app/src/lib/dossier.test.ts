@@ -1,6 +1,6 @@
 import { keccak256, toBytes } from "viem";
 import { describe, expect, it } from "vitest";
-import { hashDossier, normaliserTexte, serialiserDossier } from "./dossier";
+import { correspond, hashDossier, normaliserTexte, serialiserDossier } from "./dossier";
 
 describe("serialiserDossier", () => {
   it("produit un JSON canonique, clés triées", () => {
@@ -53,5 +53,30 @@ describe("hashDossier", () => {
 
   it("distingue l'absence de référence d'une référence renseignée", () => {
     expect(hashDossier({ description: "X" })).not.toBe(hashDossier({ description: "X", reference: "1" }));
+  });
+});
+
+describe("correspond", () => {
+  const dossier = { description: "Facture scolarité 2026-2027", reference: "F-12" };
+  const hash = hashDossier(dossier);
+
+  it("reconnaît le dossier d'origine", () => {
+    expect(correspond(dossier, hash)).toBe(true);
+  });
+
+  it("ignore la casse de l'empreinte et les différences d'espaces dans le texte", () => {
+    expect(correspond(dossier, hash.toUpperCase().replace("0X", "0x"))).toBe(true);
+    expect(correspond({ description: "  Facture   scolarité 2026-2027 ", reference: "F-12" }, hash)).toBe(true);
+  });
+
+  it("refuse un dossier modifié, même d'une seule lettre", () => {
+    expect(correspond({ ...dossier, description: "Facture scolarité 2026-2028" }, hash)).toBe(false);
+    expect(correspond({ ...dossier, reference: "F-13" }, hash)).toBe(false);
+    expect(correspond({ description: dossier.description }, hash)).toBe(false);
+  });
+
+  it("refuse une empreinte qui n'est pas celle d'un dossier", () => {
+    expect(correspond(dossier, "0x" + "0".repeat(64))).toBe(false);
+    expect(correspond(dossier, "")).toBe(false);
   });
 });
