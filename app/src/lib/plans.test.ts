@@ -1,0 +1,118 @@
+import { describe, expect, it } from "vitest";
+import {
+  enRetard,
+  lirePlan,
+  montantsEcheances,
+  progression,
+  rolesDans,
+  trierRecentsDabord,
+  type PlanBrut,
+} from "./plans";
+
+const CLIENT = "0xf766903abA505fc3D4f84f929694733A0945ab42";
+const MARCHAND = "0x6b5Ec6BaD49f36b7776208816adC60789f9a24bD";
+const HASH = "0x0d811dac240d907cbf2d390f42d830d276a9ef8b0e15bace939984c3534ae1ff";
+
+function brut(surcharges: Partial<Record<number, unknown>> = {}): PlanBrut {
+  const base: unknown[] = [CLIENT, MARCHAND, 1000n, 250n, 4, 1, 2000n, 0, HASH];
+  for (const [i, v] of Object.entries(surcharges)) base[Number(i)] = v;
+  return base as unknown as PlanBrut;
+}
+
+describe("lirePlan", () => {
+  it("convertit le tuple du contrat en plan lisible", () => {
+    const plan = lirePlan(7n, brut());
+    expect(plan.id).toBe(7n);
+    expect(plan.client).toBe(CLIENT);
+    expect(plan.montantTotal).toBe(1000n);
+    expect(plan.echeancesPayees).toBe(1);
+    expect(plan.etat).toBe("Actif");
+  });
+
+  it("traduit chaque valeur d'état du contrat", () => {
+    const noms = ["Actif", "Solde", "EnLitige", "Termine", "Annule"];
+    noms.forEach((nom, i) => expect(lirePlan(0n, brut({ 7: i })).etat).toBe(nom));
+  });
+
+  it("refuse un état inconnu plutôt que de l'afficher faux", () => {
+    expect(() => lirePlan(0n, brut({ 7: 9 }))).toThrow(/inconnu/);
+  });
+});
+
+describe("rolesDans", () => {
+  it("reconnaît le client et le marchand sans tenir compte de la casse", () => {
+    const plan = lirePlan(0n, brut());
+    expect(rolesDans(plan, CLIENT.toLowerCase())).toEqual(["client"]);
+    expect(rolesDans(plan, MARCHAND.toUpperCase().replace("0X", "0x"))).toEqual(["marchand"]);
+  });
+
+  it("renvoie une liste vide pour un tiers", () => {
+    const plan = lirePlan(0n, brut());
+    expect(rolesDans(plan, "0x0000000000000000000000000000000000000001")).toEqual([]);
+  });
+});
+
+describe("progression", () => {
+  it("calcule le pourcentage versé", () => {
+    expect(progression(lirePlan(0n, brut()))).toBe(25);
+    expect(progression(lirePlan(0n, brut({ 3: 1000n })))).toBe(100);
+    expect(progression(lirePlan(0n, brut({ 3: 0n })))).toBe(0);
+  });
+
+  it("ne divise pas par zéro", () => {
+    expect(progression(lirePlan(0n, brut({ 2: 0n, 3: 0n })))).toBe(0);
+  });
+
+  it("reste exacte sur de grands montants (pas d'arrondi flottant)", () => {
+    const total = 9_007_199_254_740_994n; // au-delà de 2^53, pair : la moitié est exacte
+    expect(progression(lirePlan(0n, brut({ 2: total, 3: total / 2n })))).toBe(50);
+  });
+
+  it("arrondit vers le bas : 100 % seulement quand tout est versé", () => {
+    expect(progression(lirePlan(0n, brut({ 2: 1000n, 3: 999n })))).toBe(99);
+    expect(progression(lirePlan(0n, brut({ 2: 1000n, 3: 1000n })))).toBe(100);
+  });
+});
+
+describe("montantsEcheances", () => {
+  it("répartit à l'identique quand la division tombe juste", () => {
+    expect(montantsEcheances(1000n, 4)).toEqual([250n, 250n, 250n, 250n]);
+  });
+
+  it("fait absorber le reste par la dernière échéance (comme le contrat)", () => {
+    expect(montantsEcheances(1000n, 3)).toEqual([333n, 333n, 334n]);
+  });
+
+  it("la somme des échéances est toujours le total", () => {
+    for (const [total, n] of [[1000n, 3], [1n, 1], [999_999_999n, 7], [10n, 10]] as const) {
+      const somme = montantsEcheances(total, n).reduce((a, b) => a + b, 0n);
+      expect(somme).toBe(total);
+    }
+  });
+
+  it("renvoie une liste vide sans échéance", () => {
+    expect(montantsEcheances(1000n, 0)).toEqual([]);
+  });
+});
+
+describe("enRetard", () => {
+  it("n'est vrai que pour un plan actif dont la date limite est passée", () => {
+    const actif = lirePlan(0n, brut({ 6: 2000n }));
+    expect(enRetard(actif, 1999n)).toBe(false);
+    expect(enRetard(actif, 2000n)).toBe(false); // le contrat accepte jusqu'à la date limite incluse
+    expect(enRetard(actif, 2001n)).toBe(true);
+  });
+
+  it("ignore les plans qui ne reçoivent plus de paiements", () => {
+    const solde = lirePlan(0n, brut({ 6: 2000n, 7: 1 }));
+    expect(enRetard(solde, 9999n)).toBe(false);
+  });
+});
+
+describe("trierRecentsDabord", () => {
+  it("met les identifiants les plus grands en premier, sans modifier l'entrée", () => {
+    const plans = [0n, 2n, 1n].map((id) => lirePlan(id, brut()));
+    expect(trierRecentsDabord(plans).map((p) => p.id)).toEqual([2n, 1n, 0n]);
+    expect(plans.map((p) => p.id)).toEqual([0n, 2n, 1n]);
+  });
+});

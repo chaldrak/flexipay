@@ -1,0 +1,88 @@
+/** Logique pure des plans : pas de React ni de réseau, donc testable seule. */
+
+export type Etat = "Actif" | "Solde" | "EnLitige" | "Termine" | "Annule";
+
+/** Ordre de l'énumération `Etat` dans le contrat. */
+const ETATS: readonly Etat[] = ["Actif", "Solde", "EnLitige", "Termine", "Annule"];
+
+export type Plan = {
+  id: bigint;
+  client: `0x${string}`;
+  marchand: `0x${string}`;
+  montantTotal: bigint;
+  montantVerse: bigint;
+  nbEcheances: number;
+  echeancesPayees: number;
+  /** Timestamp Unix en secondes. */
+  dateLimite: bigint;
+  etat: Etat;
+  hashDossier: `0x${string}`;
+};
+
+export type Role = "client" | "marchand";
+
+/** Résultat brut de `plans(id)` : les 9 sorties du getter public, dans l'ordre de la structure. */
+export type PlanBrut = readonly [
+  `0x${string}`,
+  `0x${string}`,
+  bigint,
+  bigint,
+  number,
+  number,
+  bigint,
+  number,
+  `0x${string}`,
+];
+
+export function lirePlan(id: bigint, brut: PlanBrut): Plan {
+  const [client, marchand, montantTotal, montantVerse, nbEcheances, echeancesPayees, dateLimite, etat, hashDossier] =
+    brut;
+  const etatNom = ETATS[etat];
+  if (!etatNom) throw new Error(`État de plan inconnu : ${etat}`);
+  return {
+    id,
+    client,
+    marchand,
+    montantTotal,
+    montantVerse,
+    nbEcheances,
+    echeancesPayees,
+    dateLimite,
+    etat: etatNom,
+    hashDossier,
+  };
+}
+
+/** Les rôles que `adresse` joue dans ce plan (le contrat interdit d'être les deux). */
+export function rolesDans(plan: Plan, adresse: string): Role[] {
+  const a = adresse.toLowerCase();
+  const roles: Role[] = [];
+  if (plan.client.toLowerCase() === a) roles.push("client");
+  if (plan.marchand.toLowerCase() === a) roles.push("marchand");
+  return roles;
+}
+
+/** Part du montant total déjà versée, de 0 à 100 (entier). */
+export function progression(plan: Plan): number {
+  if (plan.montantTotal === 0n) return 0;
+  return Number((plan.montantVerse * 100n) / plan.montantTotal);
+}
+
+/** Montant de chaque échéance : la dernière absorbe le reste de la division entière. */
+export function montantsEcheances(montantTotal: bigint, nbEcheances: number): bigint[] {
+  if (nbEcheances <= 0) return [];
+  const base = montantTotal / BigInt(nbEcheances);
+  const montants = Array<bigint>(nbEcheances).fill(base);
+  montants[nbEcheances - 1] = montantTotal - base * BigInt(nbEcheances - 1);
+  return montants;
+}
+
+/** Vrai si la date limite est passée alors que le plan peut encore recevoir des paiements. */
+export function enRetard(plan: Plan, maintenantSecondes: bigint): boolean {
+  return plan.etat === "Actif" && maintenantSecondes > plan.dateLimite;
+}
+
+/** Plus récents d'abord. */
+export function trierRecentsDabord(plans: Plan[]): Plan[] {
+  return [...plans].sort((a, b) => (a.id < b.id ? 1 : a.id > b.id ? -1 : 0));
+}

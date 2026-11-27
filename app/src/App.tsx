@@ -1,10 +1,12 @@
+import { Link, Navigate, Route, Routes } from "react-router-dom";
 import { useAccount, useDisconnect } from "wagmi";
-import { CarteCompte } from "./components/CarteCompte";
 import { ConnexionWallet } from "./components/ConnexionWallet";
 import { Logo } from "./components/Logo";
 import { MauvaisReseau } from "./components/MauvaisReseau";
-import { Bouton, Carte } from "./components/ui";
+import { Bouton } from "./components/ui";
 import { fr } from "./i18n/fr";
+import { Accueil } from "./pages/Accueil";
+import { DetailPlan } from "./pages/DetailPlan";
 import { CHAIN } from "./wagmi";
 
 function Contenu() {
@@ -17,12 +19,12 @@ function Contenu() {
   if (chainId !== CHAIN.id) return <MauvaisReseau />;
 
   return (
-    <div className="mx-auto w-full max-w-md space-y-4">
-      <CarteCompte adresse={address} />
-      <Carte>
-        <h2 className="text-lg font-bold">{fr.prochainement.titre}</h2>
-        <p className="mt-2 text-lavande">{fr.prochainement.description}</p>
-      </Carte>
+    <div className="mx-auto w-full max-w-md">
+      <Routes>
+        <Route path="/" element={<Accueil adresse={address} />} />
+        <Route path="/plans/:id" element={<DetailPlan adresse={address} />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </div>
   );
 }
@@ -34,13 +36,13 @@ export default function App() {
   return (
     <div className="safe-top safe-bottom min-h-screen">
       <header className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
-        <div className="flex items-center gap-3">
+        <Link to="/" className="flex items-center gap-3 rounded-lg">
           <Logo />
           <div>
             <p className="text-lg font-bold leading-tight">{fr.app.nom}</p>
             <p className="hidden text-sm text-lavande sm:block">{fr.app.slogan}</p>
           </div>
-        </div>
+        </Link>
         {isConnected && (
           <Bouton variante="discret" className="min-h-10 px-4 text-sm" onClick={() => disconnect()}>
             {fr.connexion.deconnecter}

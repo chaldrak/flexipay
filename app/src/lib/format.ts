@@ -15,6 +15,15 @@ export function formaterJeton(unites: bigint): string {
   return nombre(formatUnits(unites, 6), 6);
 }
 
+/** Timestamp Unix (secondes) vers « 26 décembre 2026 ». */
+export function formaterDate(secondes: bigint): string {
+  return new Date(Number(secondes) * 1000).toLocaleDateString("fr-FR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
 /** Wei vers un texte lisible, avec 4 décimales au plus. */
 export function formaterEth(wei: bigint): string {
   return nombre(formatEther(wei), 4);
