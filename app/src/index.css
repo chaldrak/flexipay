@@ -1,0 +1,58 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+/*
+ * Palette : relevée sur la capture de référence (fond, lavande, oranges, brun).
+ * Les jetons "surface", "succes" et "erreur" sont dérivés : la capture n'en donne pas.
+ * Contrastes mesurés (WCAG) : blanc/fond 15,95 · lavande/fond 8,60 · orange/fond 5,16.
+ * Blanc sur orange = 3,09 (insuffisant) : le texte d'un bouton orange est donc violet foncé.
+ */
+@theme {
+  --font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-fond: #360853;
+  --color-surface: #461168;
+  --color-surface-haute: #561a7c;
+  --color-lavande: #e1a9ff;
+  --color-orange: #ff5c16;
+  --color-orange-clair: #ff8d5d;
+  --color-orange-fonce: #e34807;
+  --color-brun: #661800;
+  --color-succes: #6ee7a8;
+  --color-erreur: #ff8f9d;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-fond);
+  color: #fff;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Zones sûres : encoche et barre système sur mobile */
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-lavande);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
