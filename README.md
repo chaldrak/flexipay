@@ -37,8 +37,10 @@ creerPlan → [Actif] → payerEcheance ×N → [Solde] → confirmerLivraison �
 |---|---|
 | `contracts/StableTest.sol` | Faux stablecoin ERC20 (6 décimales), `mint` réservé au propriétaire |
 | `contracts/PaiementEchelonne.sol` | Contrat principal (`AccessControl`, `ReentrancyGuard`, `Pausable`, `SafeERC20`) |
-| `test/PaiementEchelonne.ts` | 21 tests (mocha + chai + ethers) |
-| `ignition/modules/PaiementEchelonne.ts` | Déploiement avec Hardhat Ignition |
+| `test/PaiementEchelonne.ts` | 22 tests (mocha + chai + ethers), couverture à 100 % |
+| `ignition/modules/PaiementEchelonne.ts` | Module de déploiement Hardhat Ignition |
+| `ignition/deployments/` | Journal et adresses des déploiements (généré par Ignition) |
+| `hardhat.config.ts` | Configuration : compilateur, réseaux, vérification Etherscan |
 | `NOTE_CONCEPTION.md` | Note de conception |
 
 ## Installation
@@ -54,41 +56,108 @@ npm install
 | Commande | Effet |
 |---|---|
 | `npm run compile` | Compile les contrats |
-| `npm test` | Lance les 21 tests |
+| `npm test` | Lance les 22 tests |
 | `npm run coverage` | Tests avec rapport de couverture (100 % actuellement) |
 | `npm run node` | Lance une blockchain locale (chain ID 31337) |
 | `npm run deploy:local` | Déploie sur la blockchain locale |
 | `npm run deploy:sepolia` | Déploie et vérifie sur Sepolia |
 
-## Déploiement sur Sepolia
+## Outils et services : à quoi sert chaque chose
 
-1. Créer un compte MetaMask **dédié aux tests**, sans vrais fonds.
-2. Récupérer des ETH de test sur un faucet Sepolia.
-3. Obtenir une URL RPC Sepolia (Alchemy ou Infura) et une clé API Etherscan.
-4. Enregistrer les secrets dans le keystore Hardhat, jamais dans le code :
+### Pour développer et tester
+
+| Outil | Rôle |
+|---|---|
+| **Solidity** | Langage des smart contracts. Le compilateur `solc` le transforme en bytecode exécutable par la blockchain. |
+| **Hardhat 3** | Environnement de développement : compile, lance une blockchain locale simulée, exécute les tests, déploie. |
+| **OpenZeppelin Contracts** | Bibliothèque de contrats audités (`ERC20`, `AccessControl`, `ReentrancyGuard`, `Pausable`, `SafeERC20`), réutilisés au lieu d'être réécrits. |
+| **ethers.js** | Bibliothèque TypeScript pour parler aux contrats depuis les tests. |
+| **mocha + chai** | Cadre de test (`describe` / `it`) et assertions (`expect`). |
+| **Hardhat Ignition** | Système de déploiement déclaratif : décrit les contrats à déployer, journalise chaque étape et peut **reprendre** un déploiement interrompu. |
+| **Keystore Hardhat** | Coffre chiffré par mot de passe qui stocke les secrets (clé privée, URL RPC, clé API). Il évite de les écrire dans le code ou dans un fichier `.env`. |
+
+### Pour le réseau public
+
+| Service | Rôle |
+|---|---|
+| **Ethereum** | Blockchain publique sur laquelle sont exécutés les contrats. |
+| **Sepolia** | **Réseau de test** d'Ethereum. Il fonctionne comme le réseau principal, mais ses ETH n'ont aucune valeur et sont gratuits. On y déploie sans risque financier. |
+| **MetaMask** | Portefeuille (wallet) dans le navigateur. Il détient la clé privée du compte et **signe les transactions** envoyées par l'utilisateur. |
+| **Faucet (Google Cloud Web3)** | Distributeur gratuit d'ETH de test. Il envoie des Sepolia ETH à une adresse, pour payer le **gas** (frais de transaction) du déploiement. |
+| **Alchemy** | Fournisseur de **nœud RPC**. Hardhat n'héberge pas de nœud Sepolia : il envoie ses requêtes (déploiement, lecture) à l'URL RPC d'Alchemy, qui les relaie à la blockchain. |
+| **Etherscan (Sepolia)** | **Explorateur** de blockchain : affiche les transactions, les soldes et les événements. Il publie aussi le code source **vérifié** d'un contrat, ce qui le rend lisible et utilisable (onglets Read et Write Contract). |
+| **Sourcify / Blockscout** | Services de vérification alternatifs. Hardhat y soumet aussi le code. |
+
+### Les trois secrets
+
+| Variable du keystore | Contenu | Utilisation |
+|---|---|---|
+| `SEPOLIA_PRIVATE_KEY` | Clé privée du compte de test MetaMask | Hardhat signe les transactions de déploiement |
+| `SEPOLIA_RPC_URL` | URL du nœud Sepolia chez Alchemy | Hardhat envoie ses requêtes au réseau |
+| `ETHERSCAN_API_KEY` | Clé API Etherscan | Vérification du code source |
+
+Aucun n'est stocké dans le dépôt : le keystore se trouve dans le dossier de configuration de l'utilisateur.
+
+## Processus de déploiement sur Sepolia
+
+1. **Compte de test.** Créer un compte MetaMask **dédié aux tests**, sans vrais fonds, car sa clé privée sera exportée vers le keystore.
+2. **Réseau Sepolia.** Afficher les réseaux de test dans MetaMask et sélectionner **Sepolia**.
+3. **ETH de test.** Copier l'adresse du compte et demander des fonds au faucet (Google Cloud Web3 ou Alchemy) : 0,05 ETH suffit. Vérifier le solde sur `sepolia.etherscan.io`.
+4. **URL RPC.** Créer un compte Alchemy, une application, activer **Ethereum Sepolia**, puis copier l'URL `https://eth-sepolia.g.alchemy.com/v2/…`. Elle doit contenir `eth-sepolia`, pas `eth-mainnet`.
+5. **Clé Etherscan.** Créer un compte sur etherscan.io, puis une clé dans « API Keys ». La même clé sert pour tous les réseaux.
+6. **Clé privée.** Dans MetaMask : Détails du compte, puis Afficher la clé privée.
+7. **Keystore.** Dans un terminal interactif, enregistrer les trois secrets. À la première commande, Hardhat demande de créer un mot de passe du keystore, qui sera redemandé à chaque utilisation :
 
    ```bash
-   npx hardhat keystore set SEPOLIA_RPC_URL
    npx hardhat keystore set SEPOLIA_PRIVATE_KEY
+   npx hardhat keystore set SEPOLIA_RPC_URL
    npx hardhat keystore set ETHERSCAN_API_KEY
+   npx hardhat keystore list     # vérifie les noms, jamais les valeurs
    ```
 
-5. Déployer :
+8. **Déploiement.** Dans un terminal interactif (la saisie du mot de passe est impossible sans) :
 
    ```bash
    npm run deploy:sepolia
    ```
 
-   L'arbitre est par défaut le compte qui déploie. Pour en choisir un autre, passer le paramètre `arbitre` au module Ignition.
+   Hardhat saisit le mot de passe, demande confirmation du réseau, envoie les transactions de déploiement de `StableTest` puis `PaiementEchelonne`, puis soumet le code à Etherscan, Sourcify et Blockscout. L'arbitre est par défaut le compte qui déploie ; on peut en choisir un autre avec le paramètre `arbitre` du module Ignition.
+9. **Reporter les adresses** affichées dans ce README.
+
+### Problèmes rencontrés
+
+| Message | Cause | Solution |
+|---|---|---|
+| `HHE32` : prompt closed | Commande lancée sans terminal interactif | Lancer dans un vrai terminal |
+| `HHE28` : Invalid URL value | URL RPC mal enregistrée (sans `https://`, espace parasite…) | `npx hardhat keystore set SEPOLIA_RPC_URL --force` |
+| `SocketError: other side closed` | Coupure réseau pendant l'attente d'un reçu | Relancer la même commande : Ignition reprend le déploiement. Ne pas utiliser `--reset` |
+| Blockscout `429 Too Many Requests` | Limite de débit de ce service tiers | Sans conséquence si Etherscan a validé |
 
 ## Utiliser le contrat depuis MetaMask
 
-1. Le propriétaire de `StableTest` appelle `mint(client, montant)` pour créditer le client.
-2. Le client appelle `approve(adresse PaiementEchelonne, montant)` sur `StableTest`. Sans cette autorisation, `payerEcheance` échoue.
-3. Le client appelle `creerPlan`, puis `payerEcheance` à chaque échéance.
-4. Une fois le plan soldé, `confirmerLivraison` libère les fonds au marchand.
+Ouvrir le contrat sur Etherscan, onglet **Contract**, puis **Write Contract**, **Connect to Web3** (MetaMask sur Sepolia). Les fonctions de lecture sont dans **Read Contract**.
 
-Les montants sont en unités entières (6 décimales) : `1000000` = 1 jeton.
+1. **Créditer.** Le propriétaire de `StableTest` appelle `mint(client, montant)`.
+2. **Autoriser.** Le client appelle `approve(adresse PaiementEchelonne, montant)` sur `StableTest`.
+3. **Créer le plan.** `creerPlan(marchand, montantTotal, nbEcheances, dateLimite, hashDossier)`. Le marchand doit être une adresse différente de celle du client.
+4. **Payer.** `payerEcheance(planId)` à chaque échéance.
+5. **Clôturer.** Une fois le plan soldé, `confirmerLivraison(planId)` libère les fonds au marchand.
+
+### Les décimales
+
+`StableTest` a **6 décimales**, comme l'USDT et l'USDC. La blockchain ne gère que des entiers : 1 jeton vaut `1000000` unités. Pour saisir un montant, ajouter six zéros.
+
+| Montant | À saisir |
+|---|---|
+| 1 jeton | `1000000` |
+| 250 jetons | `250000000` |
+| 1 000 jetons | `1000000000` |
+
+### Pourquoi `approve`
+
+Un contrat ne peut pas prélever des jetons ERC20 sans accord. `approve` donne au contrat une **autorisation plafonnée** (`allowance`) ; aucun jeton ne bouge à ce moment. Au paiement, le contrat appelle `transferFrom`, qui vérifie l'autorisation, déplace les jetons et la diminue. Cela lie le prélèvement à la logique du plan dans une seule transaction atomique.
+
+L'utilisateur garde le contrôle : `approve(contrat, 0)` révoque l'autorisation, et tout `payerEcheance` suivant échoue avec `ERC20InsufficientAllowance`. Les fonds déjà versés restent en séquestre, et se récupèrent avec `annuler`.
 
 ## Sécurité
 

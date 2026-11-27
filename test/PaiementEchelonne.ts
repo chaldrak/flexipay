@@ -317,6 +317,23 @@ describe("PaiementEchelonne", function () {
     ).to.be.revertedWithCustomError(plan, "AdresseInvalide");
   });
 
+  it("la révocation de l'approbation bloque le paiement, une nouvelle approbation le rétablit", async function () {
+    const { plan, token, client, creerPlan } = await networkHelpers.loadFixture(deployFixture);
+
+    const id = await creerPlan();
+    await plan.connect(client).payerEcheance(id); // 250 prélevés, il reste 9750 d'allowance
+
+    await token.connect(client).approve(await plan.getAddress(), 0n); // révocation
+    await expect(plan.connect(client).payerEcheance(id)).to.be.revertedWithCustomError(
+      token,
+      "ERC20InsufficientAllowance",
+    );
+    expect((await plan.plans(id)).echeancesPayees).to.equal(1n); // rien n'a changé
+
+    await token.connect(client).approve(await plan.getAddress(), 250n);
+    await expect(plan.connect(client).payerEcheance(id)).to.emit(plan, "EcheancePayee");
+  });
+
   it("StableTest : 6 décimales et mint réservé au propriétaire", async function () {
     const { token, tiers } = await networkHelpers.loadFixture(deployFixture);
 
