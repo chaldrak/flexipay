@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { CarteCompte } from "../components/CarteCompte";
 import { PlanCarte } from "../components/PlanCarte";
 import { Alerte, Bouton, Carte } from "../components/ui";
@@ -12,9 +13,17 @@ export function Accueil({ adresse }: { adresse: `0x${string}` }) {
       <CarteCompte adresse={adresse} />
 
       <section aria-labelledby="titre-plans" className="space-y-3">
-        <h2 id="titre-plans" className="px-1 text-lg font-bold">
-          {fr.plans.titre}
-        </h2>
+        <div className="flex items-center justify-between gap-3 px-1">
+          <h2 id="titre-plans" className="text-lg font-bold">
+            {fr.plans.titre}
+          </h2>
+          <Link
+            to="/nouveau"
+            className="inline-flex min-h-10 items-center rounded-xl bg-orange px-4 text-sm font-semibold text-fond transition-colors hover:bg-orange-clair active:bg-orange-fonce"
+          >
+            {fr.nouveauPlan.lien}
+          </Link>
+        </div>
 
         {isLoading && <p className="px-1 text-lavande">{fr.plans.chargement}</p>}
 

@@ -7,6 +7,7 @@ import { Bouton } from "./components/ui";
 import { fr } from "./i18n/fr";
 import { Accueil } from "./pages/Accueil";
 import { DetailPlan } from "./pages/DetailPlan";
+import { NouveauPlan } from "./pages/NouveauPlan";
 import { CHAIN } from "./wagmi";
 
 function Contenu() {
@@ -23,6 +24,7 @@ function Contenu() {
       <Routes>
         <Route path="/" element={<Accueil adresse={address} />} />
         <Route path="/plans/:id" element={<DetailPlan adresse={address} />} />
+        <Route path="/nouveau" element={<NouveauPlan adresse={address} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </div>

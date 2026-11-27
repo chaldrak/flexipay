@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import { BarreProgression } from "../components/BarreProgression";
 import { EtatBadge } from "../components/EtatBadge";
+import { PayerEcheance } from "../components/PayerEcheance";
 import { Alerte, Bouton, Carte } from "../components/ui";
 import { usePlan } from "../hooks/usePlans";
 import { fr } from "../i18n/fr";
@@ -104,6 +105,8 @@ export function DetailPlan({ adresse }: { adresse: `0x${string}` }) {
 
         {retard && <Alerte type="erreur">{fr.plans.enRetard}</Alerte>}
       </Carte>
+
+      <PayerEcheance plan={plan} estClient={roles.includes("client")} />
 
       <Carte>
         <h2 className="text-lg font-bold">{fr.plans.echeances}</h2>
