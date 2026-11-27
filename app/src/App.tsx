@@ -1,11 +1,13 @@
 import { Link, Navigate, Route, Routes } from "react-router-dom";
 import { useAccount, useDisconnect } from "wagmi";
+import { BannierePause } from "./components/BannierePause";
 import { ConnexionWallet } from "./components/ConnexionWallet";
 import { Logo } from "./components/Logo";
 import { MauvaisReseau } from "./components/MauvaisReseau";
 import { Bouton } from "./components/ui";
 import { fr } from "./i18n/fr";
 import { Accueil } from "./pages/Accueil";
+import { Arbitrage } from "./pages/Arbitrage";
 import { DetailPlan } from "./pages/DetailPlan";
 import { NouveauPlan } from "./pages/NouveauPlan";
 import { CHAIN } from "./wagmi";
@@ -21,10 +23,12 @@ function Contenu() {
 
   return (
     <div className="mx-auto w-full max-w-md">
+      <BannierePause />
       <Routes>
         <Route path="/" element={<Accueil adresse={address} />} />
         <Route path="/plans/:id" element={<DetailPlan adresse={address} />} />
         <Route path="/nouveau" element={<NouveauPlan adresse={address} />} />
+        <Route path="/arbitrage" element={<Arbitrage adresse={address} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </div>

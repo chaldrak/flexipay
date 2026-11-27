@@ -2,11 +2,13 @@ import { Link } from "react-router-dom";
 import { CarteCompte } from "../components/CarteCompte";
 import { PlanCarte } from "../components/PlanCarte";
 import { Alerte, Bouton, Carte } from "../components/ui";
+import { useEstArbitre } from "../hooks/useEtatContrat";
 import { useMesPlans } from "../hooks/usePlans";
 import { fr } from "../i18n/fr";
 
 export function Accueil({ adresse }: { adresse: `0x${string}` }) {
   const { mesPlans, isLoading, isError, tronque, refetch } = useMesPlans(adresse);
+  const { estArbitre } = useEstArbitre(adresse);
 
   return (
     <div className="space-y-6">
@@ -17,6 +19,11 @@ export function Accueil({ adresse }: { adresse: `0x${string}` }) {
           <h2 id="titre-plans" className="text-lg font-bold">
             {fr.plans.titre}
           </h2>
+          {estArbitre && (
+            <Link to="/arbitrage" className="ml-auto text-sm text-lavande underline hover:text-white">
+              {fr.arbitrage.lien}
+            </Link>
+          )}
           <Link
             to="/nouveau"
             className="inline-flex min-h-10 items-center rounded-xl bg-orange px-4 text-sm font-semibold text-fond transition-colors hover:bg-orange-clair active:bg-orange-fonce"

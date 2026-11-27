@@ -86,3 +86,34 @@ export function enRetard(plan: Plan, maintenantSecondes: bigint): boolean {
 export function trierRecentsDabord(plans: Plan[]): Plan[] {
   return [...plans].sort((a, b) => (a.id < b.id ? 1 : a.id > b.id ? -1 : 0));
 }
+
+/** Base de calcul des points de base du contrat (10 000 = 100 %). */
+const BASE_BPS = 10_000n;
+
+/**
+ * Ce que produit l'annulation d'un plan actif, calculé comme le contrat :
+ * pénalité = versé × bps / 10 000 (arrondie vers le bas), le reste est remboursé.
+ * `bps` est lu sur le contrat (`PENALITE_BPS`) pour ne jamais diverger de lui.
+ */
+export function calculerAnnulation(montantVerse: bigint, bps: bigint): { penalite: bigint; remboursement: bigint } {
+  const penalite = (montantVerse * bps) / BASE_BPS;
+  return { penalite, remboursement: montantVerse - penalite };
+}
+
+export type ActionPlan = "payer" | "annuler" | "confirmerLivraison" | "ouvrirLitige" | "trancher";
+
+/**
+ * Les actions que `roles` (et l'arbitre) peuvent tenter sur ce plan, d'après les règles du contrat.
+ * La pause du contrat et la date limite se traitent à part : elles bloquent sans changer ce qui est permis.
+ */
+export function actionsPossibles(plan: Plan, roles: Role[], estArbitre: boolean): ActionPlan[] {
+  const actions: ActionPlan[] = [];
+  const client = roles.includes("client");
+  const marchand = roles.includes("marchand");
+
+  if (client && plan.etat === "Actif") actions.push("payer", "annuler");
+  if (client && plan.etat === "Solde") actions.push("confirmerLivraison");
+  if ((client || marchand) && plan.etat === "Solde") actions.push("ouvrirLitige");
+  if (estArbitre && plan.etat === "EnLitige") actions.push("trancher");
+  return actions;
+}

@@ -18,8 +18,8 @@ export const MAX_PLANS_LUS = 500n;
 
 export type PlanDeLUtilisateur = { plan: Plan; roles: Role[] };
 
-/** Les plans où `adresse` est client ou marchand, du plus récent au plus ancien. */
-export function useMesPlans(adresse: `0x${string}`) {
+/** Tous les plans du contrat (les plus récents d'abord), quel que soit leur propriétaire. */
+export function useTousLesPlans() {
   const nombre = useReadContract({
     ...contrat,
     functionName: "nbPlans",
@@ -39,20 +39,18 @@ export function useMesPlans(adresse: `0x${string}`) {
     query: { enabled: ids.length > 0, refetchInterval: RAFRAICHIR_MS },
   });
 
-  const mesPlans = useMemo<PlanDeLUtilisateur[]>(() => {
+  const plans = useMemo<Plan[]>(() => {
     if (!lecture.data) return [];
-    const plans: Plan[] = [];
+    const liste: Plan[] = [];
     lecture.data.forEach((resultat, i) => {
       if (resultat.status !== "success") return;
-      plans.push(lirePlan(ids[i], resultat.result as unknown as PlanBrut));
+      liste.push(lirePlan(ids[i], resultat.result as unknown as PlanBrut));
     });
-    return trierRecentsDabord(plans)
-      .map((plan) => ({ plan, roles: rolesDans(plan, adresse) }))
-      .filter((p) => p.roles.length > 0);
-  }, [lecture.data, ids, adresse]);
+    return trierRecentsDabord(liste);
+  }, [lecture.data, ids]);
 
   return {
-    mesPlans,
+    plans,
     tronque: premier > 0n,
     isLoading: nombre.isLoading || (ids.length > 0 && lecture.isLoading),
     isError: nombre.isError || lecture.isError,
@@ -61,6 +59,19 @@ export function useMesPlans(adresse: `0x${string}`) {
       void lecture.refetch();
     },
   };
+}
+
+/** Les plans où `adresse` est client ou marchand, du plus récent au plus ancien. */
+export function useMesPlans(adresse: `0x${string}`) {
+  const { plans, ...reste } = useTousLesPlans();
+  const mesPlans = useMemo<PlanDeLUtilisateur[]>(
+    () =>
+      plans
+        .map((plan) => ({ plan, roles: rolesDans(plan, adresse) }))
+        .filter((p) => p.roles.length > 0),
+    [plans, adresse],
+  );
+  return { mesPlans, ...reste };
 }
 
 /** Un plan par son identifiant. `plan` vaut `null` si l'identifiant n'existe pas. */

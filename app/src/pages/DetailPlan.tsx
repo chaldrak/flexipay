@@ -1,8 +1,11 @@
 import { Link, useParams } from "react-router-dom";
 import { BarreProgression } from "../components/BarreProgression";
+import { ActionsPlan } from "../components/ActionsPlan";
 import { EtatBadge } from "../components/EtatBadge";
 import { PayerEcheance } from "../components/PayerEcheance";
+import { TrancherLitige } from "../components/TrancherLitige";
 import { Alerte, Bouton, Carte } from "../components/ui";
+import { useEnPause, useEstArbitre } from "../hooks/useEtatContrat";
 import { usePlan } from "../hooks/usePlans";
 import { fr } from "../i18n/fr";
 import { formaterDate, formaterJeton, raccourcirAdresse } from "../lib/format";
@@ -25,6 +28,8 @@ export function DetailPlan({ adresse }: { adresse: `0x${string}` }) {
   const { id: param } = useParams();
   const id = lireId(param);
   const { plan, isLoading, isError, refetch } = usePlan(id);
+  const { estArbitre } = useEstArbitre(adresse);
+  const { enPause } = useEnPause();
 
   if (isLoading) {
     return (
@@ -107,6 +112,8 @@ export function DetailPlan({ adresse }: { adresse: `0x${string}` }) {
       </Carte>
 
       <PayerEcheance plan={plan} estClient={roles.includes("client")} />
+      <ActionsPlan plan={plan} roles={roles} enPause={enPause} />
+      {estArbitre && <TrancherLitige plan={plan} enPause={enPause} />}
 
       <Carte>
         <h2 className="text-lg font-bold">{fr.plans.echeances}</h2>

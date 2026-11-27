@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  actionsPossibles,
+  calculerAnnulation,
   enRetard,
   lirePlan,
   montantsEcheances,
@@ -114,5 +116,65 @@ describe("trierRecentsDabord", () => {
     const plans = [0n, 2n, 1n].map((id) => lirePlan(id, brut()));
     expect(trierRecentsDabord(plans).map((p) => p.id)).toEqual([2n, 1n, 0n]);
     expect(plans.map((p) => p.id)).toEqual([0n, 2n, 1n]);
+  });
+});
+
+describe("calculerAnnulation", () => {
+  it("applique la pénalité de 5 % (500 points de base) comme le contrat", () => {
+    // Même cas que le test du contrat : 500 versés, 25 pour le marchand, 475 remboursés
+    expect(calculerAnnulation(500n, 500n)).toEqual({ penalite: 25n, remboursement: 475n });
+  });
+
+  it("arrondit la pénalité vers le bas, comme la division entière de Solidity", () => {
+    // 250 × 5 % = 12,5 : le contrat retient 12 et rembourse 238
+    expect(calculerAnnulation(250n, 500n)).toEqual({ penalite: 12n, remboursement: 238n });
+  });
+
+  it("la pénalité et le remboursement redonnent toujours le montant versé", () => {
+    for (const verse of [0n, 1n, 19n, 20n, 999n, 1_000_000_000n]) {
+      const { penalite, remboursement } = calculerAnnulation(verse, 500n);
+      expect(penalite + remboursement).toBe(verse);
+    }
+  });
+
+  it("ne retient rien quand rien n'a été versé", () => {
+    expect(calculerAnnulation(0n, 500n)).toEqual({ penalite: 0n, remboursement: 0n });
+  });
+});
+
+describe("actionsPossibles", () => {
+  const avecEtat = (etat: number) => lirePlan(0n, brut({ 7: etat }));
+
+  it("plan actif : le client peut payer et annuler, le marchand rien", () => {
+    expect(actionsPossibles(avecEtat(0), ["client"], false)).toEqual(["payer", "annuler"]);
+    expect(actionsPossibles(avecEtat(0), ["marchand"], false)).toEqual([]);
+  });
+
+  it("plan soldé : le client confirme ou conteste, le marchand peut seulement contester", () => {
+    expect(actionsPossibles(avecEtat(1), ["client"], false)).toEqual(["confirmerLivraison", "ouvrirLitige"]);
+    expect(actionsPossibles(avecEtat(1), ["marchand"], false)).toEqual(["ouvrirLitige"]);
+  });
+
+  it("plan en litige : seul l'arbitre agit", () => {
+    expect(actionsPossibles(avecEtat(2), ["client"], false)).toEqual([]);
+    expect(actionsPossibles(avecEtat(2), ["marchand"], false)).toEqual([]);
+    expect(actionsPossibles(avecEtat(2), [], true)).toEqual(["trancher"]);
+  });
+
+  it("plans terminés ou annulés : plus aucune action, même pour l'arbitre", () => {
+    for (const etat of [3, 4]) {
+      expect(actionsPossibles(avecEtat(etat), ["client"], true)).toEqual([]);
+    }
+  });
+
+  it("un tiers sans rôle n'a aucune action, hors arbitrage", () => {
+    for (const etat of [0, 1, 2, 3, 4]) {
+      expect(actionsPossibles(avecEtat(etat), [], false)).toEqual([]);
+    }
+  });
+
+  it("l'arbitre ne peut trancher qu'un litige, et cumule avec ses actions de client", () => {
+    expect(actionsPossibles(avecEtat(0), [], true)).toEqual([]);
+    expect(actionsPossibles(avecEtat(2), ["client"], true)).toEqual(["trancher"]);
   });
 });

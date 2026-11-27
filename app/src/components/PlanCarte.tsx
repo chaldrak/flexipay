@@ -18,7 +18,7 @@ export function PlanCarte({ plan, roles }: { plan: Plan; roles: Role[] }) {
           <p className="text-lg font-bold">
             {fr.plans.plan} #{plan.id.toString()}
           </p>
-          <p className="text-sm text-lavande">{roles.map((r) => fr.roles[r]).join(" · ")}</p>
+          {roles.length > 0 && <p className="text-sm text-lavande">{roles.map((r) => fr.roles[r]).join(" · ")}</p>}
         </div>
         <EtatBadge etat={plan.etat} />
       </div>

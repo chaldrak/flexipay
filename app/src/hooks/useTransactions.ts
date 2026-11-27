@@ -153,5 +153,75 @@ export function useTransactions() {
     return fait === true;
   }
 
-  return { etape, reinitialiser: () => setEtape({ phase: "inactif" }), creerPlan, payerEcheance };
+  /**
+   * Action simple : une seule transaction, précédée de sa simulation.
+   * `simuler` décrit l'appel de façon typée ; les refus du contrat sont traduits avant la signature.
+   */
+  async function action(
+    libelle: string,
+    succes: string,
+    simuler: (compte: `0x${string}`) => Promise<{ request: unknown }>,
+  ): Promise<boolean> {
+    const fait = await executer(succes, async () => {
+      if (!client || !address) throw new ErreurMetier(fr.erreursContrat.echecReseau);
+      await transaction(libelle, async () => (await simuler(address)).request as Requete);
+      return true;
+    });
+    return fait === true;
+  }
+
+  const appeler = <F extends "confirmerLivraison" | "annuler" | "ouvrirLitige">(
+    nom: F,
+    plan: Plan,
+    libelle: string,
+    succes: string,
+  ) =>
+    action(libelle, succes, (compte) =>
+      client!.simulateContract({
+        account: compte,
+        address: paiementEchelonneAddress,
+        abi: paiementEchelonneAbi,
+        functionName: nom,
+        args: [plan.id],
+      } as never),
+    );
+
+  return {
+    etape,
+    reinitialiser: () => setEtape({ phase: "inactif" }),
+    creerPlan,
+    payerEcheance,
+    confirmerLivraison: (plan: Plan) =>
+      appeler("confirmerLivraison", plan, fr.transaction.livraison, fr.transaction.succesLivraison),
+    annuler: (plan: Plan) => appeler("annuler", plan, fr.transaction.annulation, fr.transaction.succesAnnulation),
+    ouvrirLitige: (plan: Plan) => appeler("ouvrirLitige", plan, fr.transaction.litige, fr.transaction.succesLitige),
+    trancher: (plan: Plan, enFaveurDuMarchand: boolean) =>
+      action(fr.transaction.arbitrage, fr.transaction.succesArbitrage, (compte) =>
+        client!.simulateContract({
+          account: compte,
+          address: paiementEchelonneAddress,
+          abi: paiementEchelonneAbi,
+          functionName: "trancher",
+          args: [plan.id, enFaveurDuMarchand],
+        }),
+      ),
+    mettreEnPause: () =>
+      action(fr.transaction.pause, fr.transaction.succesPause, (compte) =>
+        client!.simulateContract({
+          account: compte,
+          address: paiementEchelonneAddress,
+          abi: paiementEchelonneAbi,
+          functionName: "pause",
+        }),
+      ),
+    reprendre: () =>
+      action(fr.transaction.reprise, fr.transaction.succesReprise, (compte) =>
+        client!.simulateContract({
+          account: compte,
+          address: paiementEchelonneAddress,
+          abi: paiementEchelonneAbi,
+          functionName: "unpause",
+        }),
+      ),
+  };
 }
