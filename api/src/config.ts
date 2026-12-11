@@ -4,6 +4,11 @@ const schema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   PORT: z.coerce.number().int().min(1).max(65535).default(3001),
   HOST: z.string().default("127.0.0.1"),
+  /** Adresse de l'application web : une signature faite pour un autre site est refusée. */
+  APP_ORIGIN: z
+    .url({ protocol: /^https?$/ })
+    .default("http://localhost:5173")
+    .transform((u) => new URL(u).origin),
 });
 
 /** Lit et valide l'environnement. Échoue au démarrage avec le nom des variables fautives. */

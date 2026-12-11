@@ -67,7 +67,7 @@ npm install
 
 ## Application web
 
-Interface React (Vite, wagmi, viem) située dans `app/`. Elle lit et écrit directement dans les contrats déployés sur Sepolia, sans backend.
+Interface React (Vite, wagmi, viem) située dans `app/`. Elle lit et écrit directement dans les contrats déployés sur Sepolia ; l'[API](#api-en-cours) n'est nécessaire que pour les profils.
 
 Prérequis : **Node.js 22.12 ou plus**, **pnpm** et l'extension **MetaMask**.
 
@@ -91,6 +91,7 @@ pnpm dev          # ouvrir l'adresse affichée (par défaut http://localhost:517
 | `/nouveau` | Création d'un plan |
 | `/plans/:id` | Détail d'un plan et actions : paiement, livraison, annulation, litige |
 | `/arbitrage` | Litiges à trancher et pause du contrat (arbitre) |
+| `/profil` | Profil du compte (nécessite l'API) |
 | `/verifier` | Vérification publique d'un plan, sans wallet |
 
 **RPC (facultatif).** Par défaut, l'application utilise un RPC public, lent et limité en débit. Pour en utiliser un autre, copier `app/.env.example` vers `app/.env` et renseigner `VITE_SEPOLIA_RPC_URL`. Cette valeur est visible par les visiteurs : restreindre la clé à votre domaine et ne jamais y mettre de clé privée.
@@ -103,7 +104,16 @@ npm run compile && npm run sync-abi
 
 ## API (en cours)
 
-Backend Fastify, Prisma et PostgreSQL situé dans `api/`. Pour l'instant, il n'expose que `GET /health` (jalon 3.1 de [`PLAN_APPLICATION.md`](PLAN_APPLICATION.md)) ; l'application web ne l'utilise pas encore.
+Backend Fastify, Prisma et PostgreSQL situé dans `api/`. Il gère les **comptes** : connexion par signature du wallet (SIWE) et profil. L'application web fonctionne aussi sans lui, les profils sont alors indisponibles.
+
+| Route | Rôle |
+|---|---|
+| `POST /auth/nonce`, `POST /auth/verify`, `POST /auth/logout` | Connexion par signature, session dans un cookie `httpOnly` |
+| `GET /me`, `PUT /me` | Son propre profil |
+| `GET /profils/:adresse` | Nom public d'une adresse (jamais l'e-mail) |
+| `GET /health` | État du service |
+
+Les noms affichés ne sont pas vérifiés : l'adresse reste la référence. Un profil ne donne aucun droit sur les fonds.
 
 Prérequis : **pnpm** et **Docker**.
 
@@ -116,7 +126,9 @@ pnpm db:migrate && pnpm db:generate
 pnpm dev                            # http://127.0.0.1:3001/health
 ```
 
-`pnpm test` lance les tests, `pnpm db:down` arrête la base.
+L'application web transmet les appels `/api` à ce serveur. Ouvrir l'application à l'adresse indiquée par `APP_ORIGIN` (par défaut `http://localhost:5173`), sinon la signature est refusée.
+
+`pnpm test` lance les tests (la base doit tourner), `pnpm db:down` arrête la base.
 
 ## Outils et services : à quoi sert chaque chose
 

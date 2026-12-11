@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useNom } from "../hooks/useSession";
 import { fr } from "../i18n/fr";
 import { formaterDate, formaterJeton, raccourcirAdresse } from "../lib/format";
 import { enRetard, montantsEcheances, progression, type Plan, type Role } from "../lib/plans";
@@ -103,15 +104,18 @@ export function PartiesPlan({
   roles: Role[];
   signalerLectureSeule?: boolean;
 }) {
+  const nomClient = useNom(plan.client);
+  const nomMarchand = useNom(plan.marchand);
   return (
     <Carte>
       <h2 className="text-lg font-bold">{fr.plans.parties}</h2>
       <dl className="mt-3 space-y-3">
-        <Info libelle={fr.plans.client} valeur={raccourcirAdresse(plan.client)} titre={plan.client} moi={roles.includes("client")} />
-        <Info libelle={fr.plans.marchand} valeur={raccourcirAdresse(plan.marchand)} titre={plan.marchand} moi={roles.includes("marchand")} />
+        <Info libelle={fr.plans.client} valeur={raccourcirAdresse(plan.client)} titre={plan.client} nom={nomClient} moi={roles.includes("client")} />
+        <Info libelle={fr.plans.marchand} valeur={raccourcirAdresse(plan.marchand)} titre={plan.marchand} nom={nomMarchand} moi={roles.includes("marchand")} />
         <Info libelle={fr.plans.dateLimite} valeur={formaterDate(plan.dateLimite)} />
         <Info libelle={fr.plans.dossier} valeur={raccourcirAdresse(plan.hashDossier)} titre={plan.hashDossier} />
       </dl>
+      {(nomClient || nomMarchand) && <p className="mt-4 text-sm text-lavande">{fr.profil.nomNonVerifie}</p>}
       {signalerLectureSeule && roles.length === 0 && (
         <p className="mt-4 text-sm text-lavande">{fr.plans.nonPartie}</p>
       )}
@@ -123,17 +127,20 @@ function Info({
   libelle,
   valeur,
   titre,
+  nom,
   moi = false,
 }: {
   libelle: string;
   valeur: string;
   titre?: string;
+  nom?: string | null;
   moi?: boolean;
 }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
       <dt className="text-lavande">{libelle}</dt>
-      <dd className="font-mono text-sm" title={titre}>
+      <dd className="text-right font-mono text-sm" title={titre}>
+        {nom && <span className="block break-words font-sans text-base font-semibold">{nom}</span>}
         {valeur}
         {moi && <span className="ml-2 font-sans text-lavande">({fr.plans.vous})</span>}
       </dd>

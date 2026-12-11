@@ -19,4 +19,22 @@ model User {
   notificationPush Boolean  @default(true)
   creeLe           DateTime @default(now())
   modifieLe        DateTime @updatedAt
+  sessions         Session[]
+}
+
+/// Nonce SIWE en attente de signature. Supprimé dès qu'il sert (usage unique).
+model Nonce {
+  valeur   String   @id @db.VarChar(96)
+  expireLe DateTime
+}
+
+model Session {
+  /// SHA-256 du jeton : une fuite de la base ne permet pas de voler une session.
+  empreinte String   @id @db.VarChar(64)
+  adresse   String   @db.VarChar(42)
+  expireLe  DateTime
+  creeLe    DateTime @default(now())
+  user      User     @relation(fields: [adresse], references: [adresse], onDelete: Cascade)
+
+  @@index([adresse])
 }

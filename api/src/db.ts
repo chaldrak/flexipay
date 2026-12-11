@@ -6,3 +6,5 @@ export function creerBase(url: string) {
     adapter: new PrismaPg({ connectionString: url, connectionTimeoutMillis: 3000 }),
   });
 }
+
+export type Base = ReturnType<typeof creerBase>;

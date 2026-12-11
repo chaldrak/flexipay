@@ -5,11 +5,13 @@ import { ConnexionWallet } from "./components/ConnexionWallet";
 import { Logo } from "./components/Logo";
 import { MauvaisReseau } from "./components/MauvaisReseau";
 import { Bouton } from "./components/ui";
+import { useFermerSession } from "./hooks/useSession";
 import { fr } from "./i18n/fr";
 import { Accueil } from "./pages/Accueil";
 import { Arbitrage } from "./pages/Arbitrage";
 import { DetailPlan } from "./pages/DetailPlan";
 import { NouveauPlan } from "./pages/NouveauPlan";
+import { Profil } from "./pages/Profil";
 import { Verification, VerificationPlan } from "./pages/Verification";
 import { CHAIN } from "./wagmi";
 
@@ -28,6 +30,7 @@ function Contenu() {
       <Route path="/plans/:id" element={<DetailPlan adresse={address} />} />
       <Route path="/nouveau" element={<NouveauPlan adresse={address} />} />
       <Route path="/arbitrage" element={<Arbitrage adresse={address} />} />
+      <Route path="/profil" element={<Profil adresse={address} />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
@@ -36,6 +39,7 @@ function Contenu() {
 export default function App() {
   const { isConnected } = useAccount();
   const { disconnect } = useDisconnect();
+  const fermerSession = useFermerSession();
 
   return (
     <div className="safe-top safe-bottom min-h-screen">
@@ -55,7 +59,22 @@ export default function App() {
             {fr.verification.lien}
           </Link>
           {isConnected && (
-            <Bouton variante="discret" className="min-h-11 px-4 text-sm" onClick={() => disconnect()}>
+            <Link
+              to="/profil"
+              className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-lavande underline hover:text-white"
+            >
+              {fr.profil.lien}
+            </Link>
+          )}
+          {isConnected && (
+            <Bouton
+              variante="discret"
+              className="min-h-11 px-4 text-sm"
+              onClick={() => {
+                void fermerSession();
+                disconnect();
+              }}
+            >
               {fr.connexion.deconnecter}
             </Bouton>
           )}
