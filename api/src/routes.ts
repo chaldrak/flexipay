@@ -6,6 +6,7 @@ import { generateSiweNonce } from "viem/siwe";
 import { z } from "zod";
 import { COOKIE, DUREE_NONCE_MS, fermerSession, lireSession, ouvrirSession, verifierSignature } from "./auth.ts";
 import type { Base } from "./db.ts";
+import { routesPlans } from "./routes-plans.ts";
 import type { User } from "./generated/prisma/client.ts";
 
 const corpsVerification = z.strictObject({
@@ -95,6 +96,8 @@ export async function routesComptes(app: FastifyInstance, { base, origine }: { b
     }
     return profilPrive(await base.user.update({ where: { adresse: session.adresse }, data: corps.data }));
   });
+
+  routesPlans(app, base);
 
   // Public : seulement le nom choisi. Jamais l'e-mail ni les préférences.
   app.get<{ Params: { adresse: string } }>("/profils/:adresse", async (requete, reponse) => {

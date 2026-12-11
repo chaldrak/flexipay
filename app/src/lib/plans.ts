@@ -117,3 +117,24 @@ export function actionsPossibles(plan: Plan, roles: Role[], estArbitre: boolean)
   if (estArbitre && plan.etat === "EnLitige") actions.push("trancher");
   return actions;
 }
+
+/**
+ * Identifiants à lire sur la blockchain pour afficher les plans d'un compte.
+ * Avec l'index de l'API : ses plans connus, plus ceux trop récents pour être indexés.
+ * Sans lui : tous les plans. Dans les deux cas, au plus `max`, les plus récents.
+ */
+export function idsALire(
+  total: bigint,
+  index: { nbIndexes: bigint; ids: bigint[] } | null,
+  max: bigint,
+): { ids: bigint[]; tronque: boolean } {
+  const connus = index ? index.ids.filter((id) => id < total && id < index.nbIndexes) : [];
+  const depart = index && index.nbIndexes < total ? index.nbIndexes : index ? total : 0n;
+  const premier = total - depart > max ? total - max : depart;
+
+  const ids = [...connus].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  for (let i = premier; i < total; i++) ids.push(i);
+
+  const enTrop = ids.length - Number(max);
+  return { ids: enTrop > 0 ? ids.slice(enTrop) : ids, tronque: premier > depart || enTrop > 0 };
+}

@@ -9,6 +9,7 @@ import {
   rolesDans,
   trierRecentsDabord,
   type PlanBrut,
+  idsALire,
 } from "./plans";
 
 const CLIENT = "0xf766903abA505fc3D4f84f929694733A0945ab42";
@@ -176,5 +177,35 @@ describe("actionsPossibles", () => {
   it("l'arbitre ne peut trancher qu'un litige, et cumule avec ses actions de client", () => {
     expect(actionsPossibles(avecEtat(0), [], true)).toEqual([]);
     expect(actionsPossibles(avecEtat(2), ["client"], true)).toEqual(["trancher"]);
+  });
+});
+
+describe("idsALire", () => {
+  it("sans index, lit tous les plans", () => {
+    expect(idsALire(3n, null, 500n)).toEqual({ ids: [0n, 1n, 2n], tronque: false });
+  });
+
+  it("sans index, se limite aux plus récents", () => {
+    expect(idsALire(5n, null, 2n)).toEqual({ ids: [3n, 4n], tronque: true });
+  });
+
+  it("avec un index à jour, ne lit que les plans du compte", () => {
+    expect(idsALire(10n, { nbIndexes: 10n, ids: [7n, 2n] }, 500n)).toEqual({ ids: [2n, 7n], tronque: false });
+  });
+
+  it("ajoute les plans pas encore indexés", () => {
+    expect(idsALire(10n, { nbIndexes: 8n, ids: [2n] }, 500n).ids).toEqual([2n, 8n, 9n]);
+  });
+
+  it("avec un index vide, lit tout", () => {
+    expect(idsALire(3n, { nbIndexes: 0n, ids: [] }, 500n).ids).toEqual([0n, 1n, 2n]);
+  });
+
+  it("ignore un identifiant que le contrat ne connaît pas", () => {
+    expect(idsALire(2n, { nbIndexes: 9n, ids: [1n, 8n] }, 500n).ids).toEqual([1n]);
+  });
+
+  it("garde les plus récents quand le compte en a trop", () => {
+    expect(idsALire(10n, { nbIndexes: 10n, ids: [1n, 2n, 3n] }, 2n)).toEqual({ ids: [2n, 3n], tronque: true });
   });
 });

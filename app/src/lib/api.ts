@@ -21,6 +21,8 @@ export class ErreurApi extends Error {
 export async function appelerApi<T>(methode: "GET" | "POST" | "PUT", chemin: string, corps?: unknown): Promise<T> {
   const reponse = await fetch(`/api${chemin}`, {
     method: methode,
+    // Une API bloquée ne doit pas bloquer l'application : elle sait lire la blockchain seule.
+    signal: AbortSignal.timeout(5000),
     headers: corps === undefined ? undefined : { "content-type": "application/json" },
     body: corps === undefined ? undefined : JSON.stringify(corps),
   });
@@ -29,4 +31,11 @@ export async function appelerApi<T>(methode: "GET" | "POST" | "PUT", chemin: str
     throw new ErreurApi(reponse.status, detail?.champs ?? []);
   }
   return (reponse.status === 204 ? undefined : await reponse.json()) as T;
+}
+
+/** Ce que l'indexeur sait des plans du compte connecté. */
+export interface PlansIndexes {
+  /** Tous les plans d'identifiant inférieur ont été indexés. */
+  nbPlansIndexes: string;
+  plans: { id: string }[];
 }

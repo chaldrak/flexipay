@@ -67,7 +67,7 @@ npm install
 
 ## Application web
 
-Interface React (Vite, wagmi, viem) située dans `app/`. Elle lit et écrit directement dans les contrats déployés sur Sepolia ; l'[API](#api-en-cours) n'est nécessaire que pour les profils.
+Interface React (Vite, wagmi, viem) située dans `app/`. Elle lit et écrit directement dans les contrats déployés sur Sepolia ; l'[API](#api-en-cours) sert aux profils et accélère la liste des plans, mais reste facultative.
 
 Prérequis : **Node.js 22.12 ou plus**, **pnpm** et l'extension **MetaMask**.
 
@@ -111,6 +111,7 @@ Backend Fastify, Prisma et PostgreSQL situé dans `api/`. Il gère les **comptes
 | `POST /auth/nonce`, `POST /auth/verify`, `POST /auth/logout` | Connexion par signature, session dans un cookie `httpOnly` |
 | `GET /me`, `PUT /me` | Son propre profil |
 | `GET /profils/:adresse` | Nom public d'une adresse (jamais l'e-mail) |
+| `GET /plans`, `GET /plans/:id` | Ses propres plans, tels qu'indexés (`?role=client` ou `marchand`) |
 | `GET /health` | État du service et retard de l'indexeur |
 
 Les noms affichés ne sont pas vérifiés : l'adresse reste la référence. Un profil ne donne aucun droit sur les fonds.
@@ -134,7 +135,7 @@ L'application web transmet les appels `/api` à ce serveur. Ouvrir l'application
 
 Au démarrage, l'API lit les événements du contrat depuis le bloc de déploiement, puis toutes les 15 secondes, en restant 5 blocs en arrière pour éviter les réorganisations. Elle utilise le nœud `SEPOLIA_RPC_URL` de `api/.env` ; si la variable est vide, l'indexeur est désactivé.
 
-La blockchain reste la référence : les tables `Plan`, `Echeance`, `Evenement` et `IndexerState` peuvent être vidées, elles se reconstruisent au redémarrage. L'application web lit encore les plans directement sur la blockchain (jalon 3.3).
+La blockchain reste la référence : les tables `Plan`, `Echeance`, `Evenement` et `IndexerState` peuvent être vidées, elles se reconstruisent au redémarrage. Quand on est connecté à son profil, l'application web demande à l'API **quels** plans lire, puis lit leur état sur la blockchain : l'affichage n'a jamais le retard de l'indexeur. Sans l'API, elle lit tous les plans.
 
 ## Outils et services : à quoi sert chaque chose
 
