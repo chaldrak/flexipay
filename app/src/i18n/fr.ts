@@ -2,7 +2,6 @@
 export const fr = {
   app: {
     nom: "FlexiPay",
-    slogan: "Payez en plusieurs fois, avec une preuve vérifiable.",
   },
   connexion: {
     titre: "Connectez votre portefeuille",

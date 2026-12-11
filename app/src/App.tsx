@@ -46,10 +46,7 @@ export default function App() {
       <header className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
         <Link to="/" className="flex items-center gap-3 rounded-lg">
           <Logo />
-          <div>
-            <p className="text-lg font-bold leading-tight">{fr.app.nom}</p>
-            <p className="hidden text-sm text-lavande sm:block">{fr.app.slogan}</p>
-          </div>
+          <p className="text-lg font-bold leading-tight">{fr.app.nom}</p>
         </Link>
         <nav className="flex items-center gap-3" aria-label="Navigation principale">
           <Link
