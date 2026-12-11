@@ -42,6 +42,9 @@ creerPlan → [Actif] → payerEcheance ×N → [Solde] → confirmerLivraison �
 | `ignition/deployments/` | Journal et adresses des déploiements (généré par Ignition) |
 | `hardhat.config.ts` | Configuration : compilateur, réseaux, vérification Etherscan |
 | `NOTE_CONCEPTION.md` | Note de conception |
+| `app/` | Application web React (voir [Application web](#application-web)) |
+| `scripts/sync-abi.mjs` | Copie les ABI et les adresses vers l'application |
+| `PLAN_APPLICATION.md` | Plan de l'application et jalons |
 
 ## Installation
 
@@ -61,6 +64,42 @@ npm install
 | `npm run node` | Lance une blockchain locale (chain ID 31337) |
 | `npm run deploy:local` | Déploie sur la blockchain locale |
 | `npm run deploy:sepolia` | Déploie et vérifie sur Sepolia |
+
+## Application web
+
+Interface React (Vite, wagmi, viem) située dans `app/`. Elle lit et écrit directement dans les contrats déployés sur Sepolia, sans backend.
+
+Prérequis : **Node.js 22.12 ou plus**, **pnpm** et l'extension **MetaMask**.
+
+```bash
+cd app
+pnpm install
+pnpm dev          # ouvrir l'adresse affichée (par défaut http://localhost:5173)
+```
+
+| Commande (dans `app/`) | Effet |
+|---|---|
+| `pnpm dev` | Serveur de développement |
+| `pnpm build` | Version de production dans `app/dist/` |
+| `pnpm preview` | Sert localement la version de production |
+| `pnpm typecheck` | Vérifie les types |
+| `pnpm test` | Lance les tests (vitest) |
+
+| Page | Rôle |
+|---|---|
+| `/` | Plans du compte connecté, avec la progression des versements |
+| `/nouveau` | Création d'un plan |
+| `/plans/:id` | Détail d'un plan et actions : paiement, livraison, annulation, litige |
+| `/arbitrage` | Litiges à trancher et pause du contrat (arbitre) |
+| `/verifier` | Vérification publique d'un plan, sans wallet |
+
+**RPC (facultatif).** Par défaut, l'application utilise un RPC public, lent et limité en débit. Pour en utiliser un autre, copier `app/.env.example` vers `app/.env` et renseigner `VITE_SEPOLIA_RPC_URL`. Cette valeur est visible par les visiteurs : restreindre la clé à votre domaine et ne jamais y mettre de clé privée.
+
+**Après une modification des contrats** et leur redéploiement, régénérer les ABI et les adresses de l'application, depuis la racine :
+
+```bash
+npm run compile && npm run sync-abi
+```
 
 ## Outils et services : à quoi sert chaque chose
 
