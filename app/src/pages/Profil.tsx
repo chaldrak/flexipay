@@ -94,6 +94,14 @@ function Formulaire({
         onChange={(e) => setEmail(e.target.value)}
         autoComplete="email"
       />
+      {profil.email &&
+        (profil.emailVerifie ? (
+          <Alerte type="succes">{t.emailConfirme}</Alerte>
+        ) : (
+          <p role="status" className="text-sm text-orange-clair">
+            {t.emailAConfirmer}
+          </p>
+        ))}
       <fieldset>
         <legend className="font-semibold">{t.notifications}</legend>
         <p className="mt-1 text-sm text-lavande">{t.notificationsAide}</p>

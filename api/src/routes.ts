@@ -6,6 +6,8 @@ import { generateSiweNonce } from "viem/siwe";
 import { z } from "zod";
 import { COOKIE, DUREE_NONCE_MS, fermerSession, lireSession, ouvrirSession, verifierSignature } from "./auth.ts";
 import type { Base } from "./db.ts";
+import type { Envoyer } from "./email.ts";
+import { confirmerEmail, demanderConfirmation } from "./confirmation-email.ts";
 import { routesPlans } from "./routes-plans.ts";
 import type { User } from "./generated/prisma/client.ts";
 
@@ -29,11 +31,15 @@ const profilPrive = (u: User) => ({
   adresse: u.adresse,
   nomAffichage: u.nomAffichage,
   email: u.email,
+  emailVerifie: u.emailVerifie,
   notificationMail: u.notificationMail,
   notificationPush: u.notificationPush,
 });
 
-export async function routesComptes(app: FastifyInstance, { base, origine }: { base: Base; origine: string }) {
+export async function routesComptes(
+  app: FastifyInstance,
+  { base, origine, envoyer }: { base: Base; origine: string; envoyer?: Envoyer },
+) {
   await app.register(cookie);
   await app.register(rateLimit, { global: false });
   const limite = { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } };
@@ -85,7 +91,8 @@ export async function routesComptes(app: FastifyInstance, { base, origine }: { b
     return profilPrive(session.user);
   });
 
-  app.put("/me", async (requete, reponse) => {
+  // Limité : chaque enregistrement peut déclencher un e-mail.
+  app.put("/me", { config: { rateLimit: { max: 5, timeWindow: "1 minute" } } }, async (requete, reponse) => {
     const session = await lireSession(base, requete);
     if (!session) return reponse.code(401).send({ erreur: "non_connecte" });
 
@@ -94,7 +101,33 @@ export async function routesComptes(app: FastifyInstance, { base, origine }: { b
       const champs = corps.error.issues.map((i) => i.path.join("."));
       return reponse.code(400).send({ erreur: "requete_invalide", champs });
     }
-    return profilPrive(await base.user.update({ where: { adresse: session.adresse }, data: corps.data }));
+    const { email } = corps.data;
+    const change = email !== session.user.email;
+    const user = await base.user.update({
+      where: { adresse: session.adresse },
+      data: { ...corps.data, ...(change && { emailVerifie: false, emailJeton: null, emailJetonExpireLe: null }) },
+    });
+    // Enregistrer de nouveau une adresse non confirmée renvoie le lien.
+    if (envoyer && user.email && !user.emailVerifie) {
+      try {
+        await demanderConfirmation(base, envoyer, origine, user.adresse, user.email);
+      } catch (erreur) {
+        requete.log.error(`E-mail de confirmation non envoyé : ${(erreur as Error).message}`);
+      }
+    }
+    return profilPrive(user);
+  });
+
+  app.get<{ Querystring: { jeton?: string } }>("/email/confirmer", limite, async (requete, reponse) => {
+    const reussi = await confirmerEmail(base, requete.query.jeton);
+    return reponse
+      .code(reussi ? 200 : 400)
+      .type("text/plain; charset=utf-8")
+      .send(
+        reussi
+          ? "Adresse e-mail confirmée. Vous pouvez fermer cette page."
+          : "Ce lien n'est plus valable. Enregistrez de nouveau votre profil pour en recevoir un autre.",
+      );
   });
 
   routesPlans(app, base);

@@ -258,7 +258,11 @@ export const fr = {
     emailAide: "Privée. Elle servira uniquement aux notifications.",
     emailInvalide: "Saisissez une adresse e-mail valide, ou laissez vide.",
     notifications: "Notifications",
-    notificationsAide: "L'envoi n'est pas encore actif : vos choix sont enregistrés pour la suite.",
+    notificationsAide:
+      "Par e-mail : paiements reçus et date limite qui approche. Les notifications sur téléphone ne sont pas encore actives.",
+    emailConfirme: "Adresse e-mail confirmée.",
+    emailAConfirmer:
+      "Adresse à confirmer : ouvrez le lien reçu par e-mail. Pour le recevoir de nouveau, enregistrez votre profil.",
     parMail: "Par e-mail",
     parPush: "Sur mon téléphone",
     enregistrer: "Enregistrer",

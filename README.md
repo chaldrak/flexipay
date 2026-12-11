@@ -104,7 +104,7 @@ npm run compile && npm run sync-abi
 
 ## API (en cours)
 
-Backend Fastify, Prisma et PostgreSQL situé dans `api/`. Il gère les **comptes** (connexion par signature du wallet, SIWE, et profil) et **indexe** les plans de la blockchain dans PostgreSQL. L'application web fonctionne aussi sans lui, les profils sont alors indisponibles.
+Backend Fastify, Prisma et PostgreSQL situé dans `api/`. Il gère les **comptes** (connexion par signature du wallet, SIWE, et profil), **indexe** les plans de la blockchain dans PostgreSQL et envoie des **notifications par e-mail**. L'application web fonctionne aussi sans lui, les profils sont alors indisponibles.
 
 | Route | Rôle |
 |---|---|
@@ -112,6 +112,7 @@ Backend Fastify, Prisma et PostgreSQL situé dans `api/`. Il gère les **comptes
 | `GET /me`, `PUT /me` | Son propre profil |
 | `GET /profils/:adresse` | Nom public d'une adresse (jamais l'e-mail) |
 | `GET /plans`, `GET /plans/:id` | Ses propres plans, tels qu'indexés (`?role=client` ou `marchand`) |
+| `GET /email/confirmer` | Confirmation de l'adresse e-mail (lien reçu par e-mail) |
 | `GET /health` | État du service et retard de l'indexeur |
 
 Les noms affichés ne sont pas vérifiés : l'adresse reste la référence. Un profil ne donne aucun droit sur les fonds.
@@ -136,6 +137,25 @@ L'application web transmet les appels `/api` à ce serveur. Ouvrir l'application
 Au démarrage, l'API lit les événements du contrat depuis le bloc de déploiement, puis toutes les 15 secondes, en restant 5 blocs en arrière pour éviter les réorganisations. Elle utilise le nœud `SEPOLIA_RPC_URL` de `api/.env` ; si la variable est vide, l'indexeur est désactivé.
 
 La blockchain reste la référence : les tables `Plan`, `Echeance`, `Evenement` et `IndexerState` peuvent être vidées, elles se reconstruisent au redémarrage. Quand on est connecté à son profil, l'application web demande à l'API **quels** plans lire, puis lit leur état sur la blockchain : l'affichage n'a jamais le retard de l'indexeur. Sans l'API, elle lit tous les plans.
+
+### Notifications par e-mail
+
+| Message | Destinataire | Quand |
+|---|---|---|
+| Confirmation d'adresse | Le titulaire du profil | À l'enregistrement d'une nouvelle adresse |
+| Paiement enregistré | Client et marchand | Après chaque échéance payée |
+| Date limite proche | Client | 7 jours puis 1 jour avant, si le plan n'est pas soldé |
+
+Rien n'est envoyé tant que l'adresse n'est pas confirmée. Le contrat n'a qu'une date limite par plan, pas une date par échéance. Les notifications nécessitent l'indexeur.
+
+**Configurer Brevo :**
+
+1. Créer un compte sur [brevo.com](https://www.brevo.com).
+2. Dans « Senders », ajouter et valider l'adresse d'expédition.
+3. Dans « SMTP & API », créer une **clé API** (elle commence par `xkeysib-`, ce n'est pas la clé SMTP).
+4. Renseigner `BREVO_API_KEY` et `EMAIL_EXPEDITEUR` dans `api/.env`, puis relancer l'API.
+
+Sans clé, les e-mails sont affichés dans le terminal de l'API au lieu d'être envoyés. Les notifications sur téléphone viendront avec l'application mobile (jalon 2.5).
 
 ## Outils et services : à quoi sert chaque chose
 

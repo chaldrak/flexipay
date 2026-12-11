@@ -3,11 +3,12 @@ export interface Profil {
   adresse: string;
   nomAffichage: string | null;
   email: string | null;
+  emailVerifie: boolean;
   notificationMail: boolean;
   notificationPush: boolean;
 }
 
-export type SaisieProfil = Omit<Profil, "adresse">;
+export type SaisieProfil = Omit<Profil, "adresse" | "emailVerifie">;
 
 export class ErreurApi extends Error {
   constructor(

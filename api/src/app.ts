@@ -1,5 +1,6 @@
 import Fastify, { type FastifyServerOptions } from "fastify";
 import type { Base } from "./db.ts";
+import type { Envoyer } from "./email.ts";
 import { routesComptes } from "./routes.ts";
 
 export interface Dependances {
@@ -8,7 +9,7 @@ export interface Dependances {
   /** Avancement de l'indexeur, absent s'il est désactivé. */
   etatIndexeur?: () => { dernierBlocTraite: string | null; retard: string | null };
   /** Connexion et profils. Absent dans les tests qui n'ont pas de base. */
-  comptes?: { base: Base; origine: string };
+  comptes?: { base: Base; origine: string; envoyer?: Envoyer };
 }
 
 export function creerApp({ verifierBase, etatIndexeur, comptes }: Dependances, options: FastifyServerOptions = {}) {

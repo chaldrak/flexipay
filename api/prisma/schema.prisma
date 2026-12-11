@@ -15,6 +15,11 @@ model User {
   nomAffichage     String?  @db.VarChar(100)
   /// Sert uniquement aux notifications, jamais à la connexion.
   email            String?  @db.VarChar(254)
+  /// Aucun e-mail n'est envoyé tant que le titulaire n'a pas cliqué sur le lien reçu.
+  emailVerifie       Boolean   @default(false)
+  /// SHA-256 du jeton du lien de confirmation.
+  emailJeton         String?   @unique @db.VarChar(64)
+  emailJetonExpireLe DateTime?
   notificationMail Boolean  @default(true)
   notificationPush Boolean  @default(true)
   creeLe           DateTime @default(now())
@@ -105,4 +110,13 @@ model IndexerState {
   contrat     String   @id @db.VarChar(42)
   dernierBloc BigInt
   majLe       DateTime @updatedAt
+}
+
+/// Un message par clé : elle empêche d'envoyer deux fois le même rappel.
+model Notification {
+  cle       String    @id @db.VarChar(200)
+  adresse   String    @db.VarChar(42)
+  essais    Int       @default(0)
+  envoyeeLe DateTime?
+  creeLe    DateTime  @default(now())
 }
