@@ -38,3 +38,71 @@ model Session {
 
   @@index([adresse])
 }
+
+// ---------------------------------------------------------------------------
+// Copie de la chaîne, remplie par l'indexeur. La chaîne reste la référence :
+// ces tables peuvent être vidées et reconstruites à tout moment.
+// ---------------------------------------------------------------------------
+
+enum Etat {
+  Actif
+  Solde
+  EnLitige
+  Termine
+  Annule
+}
+
+model Plan {
+  /// Adresse du contrat : un redéploiement ne mélange pas les plans.
+  contrat         String     @db.VarChar(42)
+  planId          BigInt
+  client          String     @db.VarChar(42)
+  marchand        String     @db.VarChar(42)
+  /// Montants en unités du jeton (6 décimales), sur la taille d'un uint256.
+  montantTotal    Decimal    @db.Decimal(78, 0)
+  montantVerse    Decimal    @default(0) @db.Decimal(78, 0)
+  nbEcheances     Int
+  echeancesPayees Int        @default(0)
+  /// Timestamp Unix en secondes (uint64).
+  dateLimite      Decimal    @db.Decimal(20, 0)
+  etat            Etat       @default(Actif)
+  hashDossier     String     @db.VarChar(66)
+  creeLe          DateTime
+  echeances       Echeance[]
+
+  @@id([contrat, planId])
+  @@index([client])
+  @@index([marchand])
+}
+
+model Echeance {
+  contrat     String   @db.VarChar(42)
+  planId      BigInt
+  numero      Int
+  montant     Decimal  @db.Decimal(78, 0)
+  payeeLe     DateTime
+  transaction String   @db.VarChar(66)
+  plan        Plan     @relation(fields: [contrat, planId], references: [contrat, planId], onDelete: Cascade)
+
+  @@id([contrat, planId, numero])
+}
+
+/// Journal brut. La clé (transaction, index) empêche d'appliquer deux fois un événement.
+model Evenement {
+  transaction  String @db.VarChar(66)
+  indexJournal Int
+  contrat      String @db.VarChar(42)
+  bloc         BigInt
+  nom          String @db.VarChar(40)
+  planId       BigInt
+  donnees      Json
+
+  @@id([transaction, indexJournal])
+  @@index([contrat, planId])
+}
+
+model IndexerState {
+  contrat     String   @id @db.VarChar(42)
+  dernierBloc BigInt
+  majLe       DateTime @updatedAt
+}

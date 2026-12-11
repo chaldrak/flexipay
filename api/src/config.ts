@@ -9,6 +9,10 @@ const schema = z.object({
     .url({ protocol: /^https?$/ })
     .default("http://localhost:5173")
     .transform((u) => new URL(u).origin),
+  /** Nœud Sepolia lu par l'indexeur. Vide : l'indexeur est désactivé. */
+  SEPOLIA_RPC_URL: z
+    .union([z.literal("").transform(() => undefined), z.url({ protocol: /^https?$/ })])
+    .optional(),
 });
 
 /** Lit et valide l'environnement. Échoue au démarrage avec le nom des variables fautives. */

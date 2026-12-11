@@ -104,14 +104,14 @@ npm run compile && npm run sync-abi
 
 ## API (en cours)
 
-Backend Fastify, Prisma et PostgreSQL situé dans `api/`. Il gère les **comptes** : connexion par signature du wallet (SIWE) et profil. L'application web fonctionne aussi sans lui, les profils sont alors indisponibles.
+Backend Fastify, Prisma et PostgreSQL situé dans `api/`. Il gère les **comptes** (connexion par signature du wallet, SIWE, et profil) et **indexe** les plans de la blockchain dans PostgreSQL. L'application web fonctionne aussi sans lui, les profils sont alors indisponibles.
 
 | Route | Rôle |
 |---|---|
 | `POST /auth/nonce`, `POST /auth/verify`, `POST /auth/logout` | Connexion par signature, session dans un cookie `httpOnly` |
 | `GET /me`, `PUT /me` | Son propre profil |
 | `GET /profils/:adresse` | Nom public d'une adresse (jamais l'e-mail) |
-| `GET /health` | État du service |
+| `GET /health` | État du service et retard de l'indexeur |
 
 Les noms affichés ne sont pas vérifiés : l'adresse reste la référence. Un profil ne donne aucun droit sur les fonds.
 
@@ -129,6 +129,12 @@ pnpm dev                            # http://127.0.0.1:3001/health
 L'application web transmet les appels `/api` à ce serveur. Ouvrir l'application à l'adresse indiquée par `APP_ORIGIN` (par défaut `http://localhost:5173`), sinon la signature est refusée.
 
 `pnpm test` lance les tests (la base doit tourner), `pnpm db:down` arrête la base.
+
+### Indexeur
+
+Au démarrage, l'API lit les événements du contrat depuis le bloc de déploiement, puis toutes les 15 secondes, en restant 5 blocs en arrière pour éviter les réorganisations. Elle utilise le nœud `SEPOLIA_RPC_URL` de `api/.env` ; si la variable est vide, l'indexeur est désactivé.
+
+La blockchain reste la référence : les tables `Plan`, `Echeance`, `Evenement` et `IndexerState` peuvent être vidées, elles se reconstruisent au redémarrage. L'application web lit encore les plans directement sur la blockchain (jalon 3.3).
 
 ## Outils et services : à quoi sert chaque chose
 
