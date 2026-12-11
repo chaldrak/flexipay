@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createSiweMessage } from "viem/siwe";
 import { useSignMessage } from "wagmi";
-import { appelerApi, ErreurApi, type Profil, type SaisieProfil } from "../lib/api";
+import { appelerApi, ErreurApi, type Profil, type SaisieProfil, type Score } from "../lib/api";
 import { fr } from "../i18n/fr";
 import { CHAIN } from "../wagmi";
 
@@ -79,4 +79,16 @@ export function useNom(adresse: string) {
     queryFn: () => appelerApi<{ nomAffichage: string | null }>("GET", `/profils/${cle}`),
   });
   return data?.nomAffichage ?? null;
+}
+
+/** Score de fiabilité d'une adresse, ou `null` si l'API ne répond pas. */
+export function useScore(adresse: string) {
+  const cle = adresse.toLowerCase();
+  const { data } = useQuery({
+    queryKey: ["score", cle],
+    retry: false,
+    staleTime: 60_000,
+    queryFn: () => appelerApi<Score>("GET", `/score/${cle}`),
+  });
+  return data ?? null;
 }

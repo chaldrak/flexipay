@@ -270,6 +270,13 @@ export const fr = {
     fermerSession: "Fermer la session du profil",
     nomNonVerifie: "Les noms sont choisis par les utilisateurs et ne sont pas vérifiés : fiez-vous à l'adresse.",
   },
+  fiabilite: {
+    titre: "Fiabilité du client",
+    note: (score: number) => `${score} / 100`,
+    aucune: "Pas encore d'historique",
+    detail: (reussis: number, annules: number, expires: number) =>
+      `Plans payés en entier : ${reussis} · annulés : ${annules} · expirés : ${expires}`,
+  },
   roles: {
     client: "Vous payez",
     marchand: "Vous êtes payé",

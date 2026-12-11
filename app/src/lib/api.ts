@@ -40,3 +40,11 @@ export interface PlansIndexes {
   nbPlansIndexes: string;
   plans: { id: string }[];
 }
+
+/** Fiabilité d'un client. `score` vaut `null` sans historique. */
+export interface Score {
+  score: number | null;
+  reussis: number;
+  annules: number;
+  expires: number;
+}

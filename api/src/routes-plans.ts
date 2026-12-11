@@ -1,9 +1,11 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { isAddress } from "viem";
 import { z } from "zod";
 import { lireSession } from "./auth.ts";
 import { paiementEchelonneAddress } from "./contracts/PaiementEchelonne.ts";
 import type { Base } from "./db.ts";
 import type { Plan } from "./generated/prisma/client.ts";
+import { calculerScore } from "./score.ts";
 
 const requeteListe = z.object({ role: z.enum(["client", "marchand"]).optional() });
 
@@ -34,6 +36,17 @@ export function routesPlans(app: FastifyInstance, base: Base) {
     if (!session) await reponse.code(401).send({ erreur: "non_connecte" });
     return session?.adresse;
   }
+
+  // Public : il se recalcule entièrement à partir de la blockchain.
+  app.get<{ Params: { adresse: string } }>("/score/:adresse", async (requete, reponse) => {
+    if (!isAddress(requete.params.adresse, { strict: false })) {
+      return reponse.code(400).send({ erreur: "adresse_invalide" });
+    }
+    const adresse = requete.params.adresse.toLowerCase();
+    const plans = await base.plan.findMany({ where: { contrat, client: adresse } });
+    const notes = plans.map((p) => ({ ...p, dateLimite: BigInt(p.dateLimite.toFixed(0)) }));
+    return { adresse, ...calculerScore(notes, BigInt(Math.floor(Date.now() / 1000))) };
+  });
 
   app.get("/plans", async (requete, reponse) => {
     const adresse = await adresseConnectee(requete, reponse);

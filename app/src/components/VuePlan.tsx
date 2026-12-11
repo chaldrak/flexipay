@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useNom } from "../hooks/useSession";
+import { useNom, useScore } from "../hooks/useSession";
 import { fr } from "../i18n/fr";
 import { formaterDate, formaterJeton, raccourcirAdresse } from "../lib/format";
 import { enRetard, montantsEcheances, progression, type Plan, type Role } from "../lib/plans";
@@ -106,6 +106,7 @@ export function PartiesPlan({
 }) {
   const nomClient = useNom(plan.client);
   const nomMarchand = useNom(plan.marchand);
+  const fiabilite = useScore(plan.client);
   return (
     <Carte>
       <h2 className="text-lg font-bold">{fr.plans.parties}</h2>
@@ -115,6 +116,19 @@ export function PartiesPlan({
         <Info libelle={fr.plans.dateLimite} valeur={formaterDate(plan.dateLimite)} />
         <Info libelle={fr.plans.dossier} valeur={raccourcirAdresse(plan.hashDossier)} titre={plan.hashDossier} />
       </dl>
+      {fiabilite && (
+        <div className="mt-4 rounded-xl bg-surface-haute p-4">
+          <p className="text-sm text-lavande">{fr.fiabilite.titre}</p>
+          <p className="text-xl font-bold tabular-nums">
+            {fiabilite.score === null ? fr.fiabilite.aucune : fr.fiabilite.note(fiabilite.score)}
+          </p>
+          {fiabilite.score !== null && (
+            <p className="text-sm text-lavande">
+              {fr.fiabilite.detail(fiabilite.reussis, fiabilite.annules, fiabilite.expires)}
+            </p>
+          )}
+        </div>
+      )}
       {(nomClient || nomMarchand) && <p className="mt-4 text-sm text-lavande">{fr.profil.nomNonVerifie}</p>}
       {signalerLectureSeule && roles.length === 0 && (
         <p className="mt-4 text-sm text-lavande">{fr.plans.nonPartie}</p>

@@ -113,6 +113,7 @@ Backend Fastify, Prisma et PostgreSQL situé dans `api/`. Il gère les **comptes
 | `GET /profils/:adresse` | Nom public d'une adresse (jamais l'e-mail) |
 | `GET /plans`, `GET /plans/:id` | Ses propres plans, tels qu'indexés (`?role=client` ou `marchand`) |
 | `GET /email/confirmer` | Confirmation de l'adresse e-mail (lien reçu par e-mail) |
+| `GET /score/:adresse` | Score de fiabilité d'un client (public) |
 | `GET /health` | État du service et retard de l'indexeur |
 
 Les noms affichés ne sont pas vérifiés : l'adresse reste la référence. Un profil ne donne aucun droit sur les fonds.
@@ -156,6 +157,12 @@ Rien n'est envoyé tant que l'adresse n'est pas confirmée. Le contrat n'a qu'un
 4. Renseigner `BREVO_API_KEY` et `EMAIL_EXPEDITEUR` dans `api/.env`, puis relancer l'API.
 
 Sans clé, les e-mails sont affichés dans le terminal de l'API au lieu d'être envoyés. Les notifications sur téléphone viendront avec l'application mobile (jalon 2.5).
+
+### Score de fiabilité
+
+Part des plans d'un client qu'il a payés en entier, sur 100. Un plan annulé, ou dont la date limite est passée sans qu'il soit soldé, compte comme un échec ; un plan en cours ne compte pas. Il s'affiche dans le détail d'un plan.
+
+C'est une indication, pas une garantie : un client peut gonfler son score en créant de petits plans avec une seconde adresse qui lui appartient.
 
 ## Outils et services : à quoi sert chaque chose
 
