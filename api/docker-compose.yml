@@ -1,0 +1,23 @@
+# Base de données de développement uniquement : ne pas utiliser en production.
+name: flexipay
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: flexipay
+      POSTGRES_PASSWORD: flexipay
+      POSTGRES_DB: flexipay
+    ports:
+      # Accessible depuis cette machine seulement.
+      - "127.0.0.1:5440:5432"
+    volumes:
+      - donnees:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U flexipay -d flexipay"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  donnees:

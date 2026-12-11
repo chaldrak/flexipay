@@ -101,6 +101,23 @@ pnpm dev          # ouvrir l'adresse affichée (par défaut http://localhost:517
 npm run compile && npm run sync-abi
 ```
 
+## API (en cours)
+
+Backend Fastify, Prisma et PostgreSQL situé dans `api/`. Pour l'instant, il n'expose que `GET /health` (jalon 3.1 de [`PLAN_APPLICATION.md`](PLAN_APPLICATION.md)) ; l'application web ne l'utilise pas encore.
+
+Prérequis : **pnpm** et **Docker**.
+
+```bash
+cd api
+pnpm install
+cp .env.example .env
+pnpm db:up                          # PostgreSQL sur le port 5440
+pnpm db:migrate && pnpm db:generate
+pnpm dev                            # http://127.0.0.1:3001/health
+```
+
+`pnpm test` lance les tests, `pnpm db:down` arrête la base.
+
 ## Outils et services : à quoi sert chaque chose
 
 ### Pour développer et tester

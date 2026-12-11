@@ -1,0 +1,22 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Profil rattaché à un wallet. Il ne donne aucun droit sur les fonds :
+/// les rôles (client, marchand, arbitre) sont décidés par le contrat.
+model User {
+  /// Adresse Ethereum en minuscules.
+  adresse          String   @id @db.VarChar(42)
+  nomAffichage     String?  @db.VarChar(100)
+  /// Sert uniquement aux notifications, jamais à la connexion.
+  email            String?  @db.VarChar(254)
+  notificationMail Boolean  @default(true)
+  notificationPush Boolean  @default(true)
+  creeLe           DateTime @default(now())
+  modifieLe        DateTime @updatedAt
+}
